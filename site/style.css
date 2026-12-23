@@ -152,7 +152,7 @@ dialog{border:0;padding:0;margin:auto;border-radius:34px;color:var(--ink);backgr
 @media(max-width:900px){
  .plain{display:none}.hero{flex-direction:column;align-items:stretch;padding:84px 0 20px;min-height:100svh}.hero-copy{margin-bottom:0;width:auto;padding:0 20px;text-align:center}.hero-copy .lead{margin:12px auto 18px;font-size:1.15rem}.acts{justify-content:center;gap:8px}.btn{min-height:56px;padding:4px 22px;font-size:1.12rem}
  #spotHero{position:relative;left:auto;top:auto;transform:none;margin:max(52px,7svh) auto 8px;width:min(56vw,27svh);flex:none}
- .pick{position:static;transform:none;max-width:none;width:max-content;margin:auto auto 6px;order:3}
+ .pick{position:static;transform:none;max-width:calc(100% - 32px);width:fit-content;border-radius:18px;margin:auto auto 6px;order:3}
  .ring{position:static;transform:none;width:auto;aspect-ratio:auto;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;justify-content:start;gap:6px;overflow-x:auto;padding:4px 20px;order:4;scrollbar-width:none;overscroll-behavior-x:contain;mask-image:linear-gradient(90deg,#0000,#000 20px calc(100% - 44px),#0000)}
  .ring button{position:static;transform:none;background:#fff;font-size:1.2rem}
  .beat{left:20px!important;right:20px!important;width:auto;top:auto;bottom:11vh;text-align:center}.beat p{font-size:1.2rem;margin:10px auto 0}.beat .fig{margin-top:10px}.b4{bottom:auto;top:11vh}.behind span{font-size:46vw;place-items:start center!important;padding-top:24vh}
