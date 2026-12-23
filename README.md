@@ -1,10 +1,12 @@
 <div align="center">
 
-<img src="docs/banner.svg" width="100%" alt="Sell today, or wait? A red onion stands in swaying grass while the word for onion in 16 languages circles around it">
+<a href="https://aadityambk-del.github.io/somaiya-agriculture-proto/"><img src="docs/banner.svg" width="100%" alt="Sell today, or wait? A red onion stands in swaying grass while the word for onion in 16 languages circles around it"></a>
 
 # Parat · परत
 
 **Twenty onions can tell a farmer which choice leaves more money: selling today, or waiting.**
+
+### [Open the live site](https://aadityambk-del.github.io/somaiya-agriculture-proto/)
 
 **[See how it works](#how-it-works)** &nbsp;&nbsp; **[Run it](#run-it)** &nbsp;&nbsp; **[The maths](#the-maths)** &nbsp;&nbsp; **[Sources](#sources)**
 
@@ -85,7 +87,7 @@ The whole decision is one small file, [`src/calc.js`](src/calc.js).
 
 ## Run it
 
-Download the repository and open `site/index.html`. It needs no server and no installation.
+Open the [live site](https://aadityambk-del.github.io/somaiya-agriculture-proto/), or download the repository and open `site/index.html`. It needs no server and no installation.
 
 To change it and rebuild:
 
@@ -94,6 +96,7 @@ npm install
 npm run build
 npm test
 node test-ui.mjs   # needs Google Chrome
+npm run deploy     # after committing: updates the live site
 ```
 
 | Folder | What is in it |

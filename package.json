@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "deploy": "git fetch -q origin gh-pages && git push origin $(git commit-tree HEAD:site -p FETCH_HEAD -m 'Update the live site'):refs/heads/gh-pages",
     "test": "node test-strings.mjs && node test-calc.mjs",
     "build": "cat src/fonts.css src/main.css > site/style.css && esbuild src/main.js --bundle --minify --target=es2020 --loader:.webp=dataurl --outfile=site/app.js && node build-project.mjs"
   },
