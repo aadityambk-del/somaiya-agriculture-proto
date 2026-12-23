@@ -4,6 +4,8 @@ import { createOnion } from './onion.js';
 import { sceneHTML, createStore, PER } from './scene.js';
 import { createHeap } from './heap.js';
 import { createPast, latest, MARKETS } from './past.js';
+import { createSell } from './sell.js';
+import { placeName } from './places.js';
 import Lenis from 'lenis';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,7 +59,7 @@ function paint() {
   $('#langname').textContent = LANGS[lang][0];
   $$('[data-code]').forEach(b => b.setAttribute('aria-pressed', b.dataset.code === lang));
   $$('.fixes button').forEach(b => { $('b', b).textContent = t(b.dataset.fix); $('.txt span', b).textContent = t(b.dataset.fix + 'b'); });
-  past.names(); renderAnswer(true); fixState(); phoneShow(); measure();
+  past.names(); sell.names(); renderAnswer(true); fixState(); phoneShow(); measure();
 }
 function setLang(l, animate = true) {
   if (!S[l] || (l === lang && animate)) return; hush(); store.set('parat-lang', l);
@@ -77,6 +79,14 @@ $$('[data-code]').forEach(b => b.addEventListener('click', () => { setLang(b.dat
 [$('#langbtn'), $('[data-lang]')].forEach(b => b.addEventListener('click', () => { dlg.showModal(); lenis?.stop(); }));
 dlg.addEventListener('close', () => lenis?.start());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+/* ---------- the dashboard: jump straight to a part ---------- */
+const menu = $('#menu');
+function jump(id) { const go = () => { lenis?.start(); const e = document.getElementById(id), y = () => e.getBoundingClientRect().top + scrollY; for (let i = 0; i < 3; i++) lenis ? lenis.scrollTo(y(), { immediate: true, force: true }) : scrollTo({ top: y(), behavior: 'instant' }); e.tabIndex = -1; e.focus({ preventScroll: true }); requestAnimationFrame(() => { if (Math.abs(e.getBoundingClientRect().top) > 4) scrollBy({ top: e.getBoundingClientRect().top, behavior: 'instant' }); document.body.classList.remove('sw'); }); }; hush(); if (calm.matches) return go(); document.body.classList.add('sw'); setTimeout(go, 160); }
+$$('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (menu.open) menu.close(); history.replaceState(null, '', a.getAttribute('href')); jump(a.hash.slice(1)); }));
+$$('[data-menu]').forEach(b => b.addEventListener('click', () => { dash(); menu.showModal(); lenis?.stop(); }));
+menu.addEventListener('close', () => lenis?.start()); menu.addEventListener('click', e => { if (e.target === menu) menu.close(); });
+function dash() { const L = latest(past.market()), n = st.pastN + 20, k = st.pastBad + st.bad.size, v = { check: checked ? t(vKey[calc().verdict]) : '', past: `${placeName(past.market(), lang)} ₹${inr(L.price)}`, sell: '₹' + inr(sell.worth()) }; $$('[data-v]', document).forEach(e => { if (e.tagName === 'SPAN') e.textContent = iso(v[e.dataset.v] ?? ''); }); }
 
 /* ---------- the 20-onion check ---------- */
 const st = { bad: new Set(), pastBad: 0, pastN: 0, months: 2, price: 1200, quintals: 50, wait: 30, expected: 1500 };
@@ -135,7 +145,9 @@ function renderAnswer(force) {
 }
 const past = createPast($, { t, inr, lang: () => lang, state: () => { const bad = st.pastBad + st.bad.size, n = st.pastN + 20; return { bad, n, daysStored: st.months * 30, wait: st.wait, price: st.price, good: st.quintals * (1 - bad / n) }; }, usePrice: p => { st.price = clamp(p, ...lim.price); st.own = false; guess(); renderAnswer(); } });
 function guess() { if (!st.own) st.expected = clamp(Math.round(past.middle(st.price, st.wait) / 10) * 10, Math.round(st.price * YR[0]), Math.round(st.price * YR[1])); } guess();
-let pastDue = 0; const pastSoon = () => { cancelAnimationFrame(pastDue); pastDue = requestAnimationFrame(past.draw); };
+let checked = false; ['pointerdown', 'keydown'].forEach(x => $('.left').addEventListener(x, e => { if (e.key !== 'Tab') { checked = true; pastSoon(); } }));
+const sell = createSell($, { t, inr, lang: () => lang, state: () => ({ ...st, checked, bad: st.pastBad + st.bad.size, n: st.pastN + 20 }), setQty: v => { st.quintals = v; renderAnswer(); }, saved: () => store.get('parat-me'), save: v => store.set('parat-me', v), toast, marketId: () => past.market() });
+let pastDue = 0; const pastSoon = () => { cancelAnimationFrame(pastDue); pastDue = requestAnimationFrame(() => { past.draw(); sell.draw(); dash(); }); };
 const placeDrag = () => { const w = pad.clientWidth, h = pad.clientHeight; drag.style.transform = `translate(${pos.x / 100 * w}px,${pos.y / 100 * h}px)`; };
 let held = false; const fromPointer = e => { st.own = true; const r = pad.getBoundingClientRect(); st.wait = clamp(Math.round((e.clientX - r.left) / r.width * 120), 5, 120); st.expected = Math.max(10, Math.round(st.price * lerp(YR[1], YR[0], clamp((e.clientY - r.top) / r.height, 0, 1)) / 10) * 10); renderAnswer(); };
 pad.addEventListener('pointerdown', e => { if (e.button) return; held = true; pad.setPointerCapture(e.pointerId); pad.classList.add('held'); fromPointer(e); });
@@ -187,7 +199,7 @@ $('#keys').addEventListener('click', e => {
 
 /* ---------- scroll: one onion, moved and opened by the page ---------- */
 try { gl = createOnion($('#onion')); } catch { document.body.classList.add('nogl'); }
-const story = $('#story'), stage = $('.stage'), closeS = $('#close'), hero = $('.hero'), fab = $('#fab');
+const story = $('#story'), stage = $('.stage'), closeS = $('#close'), hero = $('.hero'), fab = $('#fab'), menufab = $('#menufab');
 const spots = $$('.stage .spot'), beats = $$('.beat'), nums = $$('.behind span'), parallax = $$('[data-depth]', scene);
 const WIN = [[-1, -.5, .045, .085], [.10, .14, .28, .32], [.34, .38, .48, .52], [.55, .59, .74, .79], [.84, .89, 2, 3]], STOPS = [0, .26, .46, .72, 1];
 const fade = (q, w) => Math.min(ease((q - w[0]) / (w[1] - w[0])), 1 - ease((q - w[2]) / (w[3] - w[2])));
@@ -210,9 +222,9 @@ function frame(now) {
   const sr0 = split.getBoundingClientRect(), st0 = $('#store').getBoundingClientRect(); if (sr0.top < V && sr0.bottom > 0) { setK(split, ease(sr0.top / V * 1.6).toFixed(3)); let p = clamp(-sr0.top / (sr0.height - 2 * V), 0, 1); if (red) p = p < .45 ? .3 : p < .7 ? .68 : 1; const nsp = red || sp < 0 ? p : lerp(sp, p, 1 - Math.exp(-dt * 11)); if (Math.abs(nsp - sp) > .00004) paintSplit(sp = nsp, innerWidth, V); }
   if (st0.top < V && st0.bottom > 0) { setK($('#store'), ease(st0.top / V * 1.6).toFixed(3)); const p = clamp(-st0.top / (st0.height - V), 0, 1), s = Math.min(3, Math.floor(p * 4.3 - .25)); $('#arc').style.strokeDashoffset = 1 - p; if (s !== step) fixState(s); film.tick((s + 1) * PER, dt, red); }
   if (st0.top < V * 5) film.load(); if (sr0.top < V * 5) heap.load();
-  const near = moved && !red && ((inStory && q > .08) || (sr0.top < V * .3 && sp < .5 && sr0.bottom > V)) && !dlg.open; trail.classList.toggle('on', !!near); if (near && !trail.matches(':hover')) { const w = trail.offsetWidth, kk = 1 - Math.exp(-dt * 7); trx = lerp(trx, clamp(px + 22, 8, innerWidth - w - 14), kk); tryy = lerp(tryy, clamp(py + 24, 8, V - 150), kk); trail.style.transform = `translate(${trx}px,${tryy}px)`; }
+  const near = moved && !red && ((inStory && q > .08) || (sr0.top < V * .3 && sp < .5 && sr0.bottom > V)) && !dlg.open && !menu.open; trail.classList.toggle('on', !!near); if (near && !trail.matches(':hover')) { const w = trail.offsetWidth, kk = 1 - Math.exp(-dt * 7); trx = lerp(trx, clamp(px + 22, 8, innerWidth - w - 14), kk); tryy = lerp(tryy, clamp(py + 24, 8, V - 150), kk); trail.style.transform = `translate(${trx}px,${tryy}px)`; }
   shut = inStory;
-  const callR = $('#call').getBoundingClientRect(), toolR = $('#check').getBoundingClientRect(), cr = closeS.getBoundingClientRect(), covered = y > M.storyTop + M.storyH - 8 && cr.top > V + 40; fab.classList.toggle('hide', y < V * .5 || [toolR, callR].some(r => r.top < V * .6 && r.bottom > V * .5));
+  const callR = $('#call').getBoundingClientRect(), toolR = $('#check').getBoundingClientRect(), cr = closeS.getBoundingClientRect(), covered = y > M.storyTop + M.storyH - 8 && cr.top > V + 40; menufab.classList.toggle('hide', y < V * .5); fab.classList.toggle('hide', y < V * .5 || [toolR, callR].some(r => r.top < V * .6 && r.bottom > V * .5));
   tx = red ? 0 : tx; ty = red ? 0 : ty; mx = lerp(mx, tx, 1 - Math.exp(-dt * 5)); my = lerp(my, ty, 1 - Math.exp(-dt * 5));
   if (y < V) { const R = $('#ring').style; R.setProperty('--mx', mx.toFixed(3)); R.setProperty('--my', my.toFixed(3)); if (innerWidth > 900) R.opacity = $('#pick').style.opacity = 1 - ease((y / V - .1) / .22); }
   if (!red) { const sr = scene.getBoundingClientRect(); if (sr.bottom > 0 && sr.top < V) { const k = clamp((sr.top + sr.height / 2 - V / 2) / V, -1, 1); parallax.forEach(p => { p.style.transform = `translate(${mx * p.dataset.depth * -10}px,${k * p.dataset.depth * 60}px)`; }); } }
@@ -231,4 +243,4 @@ let touched = false; ['pointerdown', 'keydown'].forEach(x => $('#check').addEven
 new IntersectionObserver((e, o) => { if (!e[0].isIntersecting || calm.matches) return; o.disconnect(); if (touched) return; const end = [st.wait, st.expected], P = [[95, st.price * .85], [80, st.price * 1.13], end], t0 = performance.now(); pad.classList.add('held');
   (function go(n) { if (touched) return pad.classList.remove('held'); const u = clamp((n - t0) / 3000, 0, 1) * 2, i = Math.min(1, Math.floor(u)), k = ease((u - i) * 1.35 - .15); st.wait = Math.round(lerp(P[i][0], P[i + 1][0], k)); st.expected = Math.round(lerp(P[i][1], P[i + 1][1], k) / 10) * 10; renderAnswer(); if (u < 2) requestAnimationFrame(go); else { [st.wait, st.expected] = end; renderAnswer(); pad.classList.remove('held'); } })(t0); }, { threshold: .8 }).observe(pad);
 lang = new URLSearchParams(location.search).get('lang') || store.get('parat-lang') || 'en'; if (!S[lang]) lang = 'en';
-paint(); requestAnimationFrame(frame); document.fonts?.ready.then(measure); addEventListener('load', measure);
+paint(); requestAnimationFrame(frame); document.fonts?.ready.then(measure); addEventListener('load', () => { measure(); if (document.getElementById(location.hash.slice(1))?.matches('section')) jump(location.hash.slice(1)); });

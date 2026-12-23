@@ -22,6 +22,7 @@
   <a class="brand" href="#top" aria-label="Parat">Parat <span lang="mr">परत</span></a>
   <nav>
     <a class="plain" href="project.html" data-t="proj">About the project</a>
+    <button class="langbtn menubtn" data-menu aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg><span data-t="menu">Menu</span></button>
     <button class="langbtn" id="langbtn" aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
       <span id="langname">English</span></button>
@@ -41,6 +42,7 @@
     <div class="spot" id="spotHero"></div>
     <div class="ring" id="ring" role="group" aria-labelledby="pick"></div>
     <p class="pick" id="pick" data-t="pick"></p>
+    <nav class="dash herodash" aria-labelledby="menuh"><a href="#check" data-jump><img src="img/on1b.webp" alt="" loading="lazy"><b data-t="cta"></b><span data-v="check"></span></a><a href="#past" data-jump><img src="img/on2.webp" alt="" loading="lazy"><b data-t="dpast"></b><span data-v="past"></span></a><a href="#sell" data-jump><img src="img/crate.webp" alt="" loading="lazy"><b data-t="dsell"></b><span data-v="sell"></span></a><a href="#store" data-jump><img src="img/store.webp" alt="" loading="lazy"><b data-t="dstore"></b></a><a href="#call" data-jump><img src="img/phone.webp" alt="" loading="lazy"><b data-t="dphone"></b></a><a href="#story" data-jump><img src="img/on0b.webp" alt="" loading="lazy"><b data-t="dwhy"></b></a></nav>
   </section>
 
   <section class="story" id="story" data-say="lose dry dryb rot rotb spr sprb half src">
@@ -124,6 +126,25 @@
     </div>
   </section>
 
+  <section class="sheet selling" id="sell" data-say="sellh sellb where enamb bbb bkb ondcb">
+    <div class="wrap">
+      <div class="head"><h2 data-t="sellh"></h2><p data-t="sellb"></p></div>
+      <div class="sellcols">
+        <form id="sellform" autocomplete="on">
+          <label><span data-t="name"></span><input name="name" autocomplete="name" maxlength="60" required></label>
+          <label><span data-t="village"></span><input name="village" autocomplete="address-level3" maxlength="60" required></label>
+          <label><span data-t="mob"></span><input name="mob" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" dir="ltr" required></label>
+          <label><span><span data-t="qty"></span> (<span data-t="quin"></span>)</span><input name="qty" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr"></label>
+          <label><span data-t="want"></span><input name="want" inputmode="numeric" autocomplete="off" maxlength="7" dir="ltr"></label>
+          <p class="small" data-t="priv"></p>
+        </form>
+        <div class="slip"><h3 id="sliphead"></h3><ul id="sliplist"></ul><a class="tocheck" id="tocheck" href="#check" data-jump data-t="cta"></a><p class="who" id="slipwho"></p><p id="slipmob" dir="ltr"></p>
+          <div class="acts"><a class="btn" id="send" href="#sell" target="_blank" rel="noopener noreferrer" data-t="send"></a><button class="btn ghost" id="copymsg" data-t="copy"></button></div><p class="sendto" id="sendto" hidden></p></div>
+      </div>
+      <h3 class="whereh" data-t="where"></h3><ul class="places" id="places"></ul><p class="small" data-t="noaff"></p>
+    </div>
+  </section>
+
   <section class="sheet call" id="call" data-say="call callb demo">
     <div class="wrap callgrid">
       <div class="head"><h2 data-t="call"></h2><p data-t="callb"></p><p class="small" data-t="demo"></p><button class="btn ghost" data-listen><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9c1.3 1.5 1.3 4.500 0 6"/><path class="w2" d="M18.500 6.500c3 3 3 8 0 11"/></svg><span data-t="listen"></span></button></div>
@@ -134,12 +155,14 @@
   <section class="close" id="close" data-say="end endb">
     <div class="spot" id="spotClose"></div>
     <div class="closecopy"><h2 data-t="end"></h2><p data-t="endb"></p><a class="btn" href="#check" data-t="cta"></a></div>
-    <footer><a href="project.html" data-t="proj"></a><a href="government.html" data-t="gov"></a><button class="link" data-lang data-t="language"></button></footer>
+    <footer><a href="project.html" data-t="proj"></a><a href="government.html" data-t="gov"></a><a href="admin.html" data-t="adm"></a><button class="link" data-lang data-t="language"></button></footer>
   </section>
 </main>
 
 <a class="trail btn" id="trail" href="#check" tabindex="-1" aria-hidden="true" data-t="cta"></a>
 <button class="fab" id="fab" data-listen><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9c1.3 1.5 1.3 4.500 0 6"/><path class="w2" d="M18.500 6.500c3 3 3 8 0 11"/></svg><span data-t="listen"></span></button>
+<button class="fab menufab hide" id="menufab" data-menu aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg><span data-t="menu">Menu</span></button>
+<dialog id="menu" aria-labelledby="menuh"><div class="langbox"><h2 id="menuh" data-t="menu"></h2><nav class="dash"><a href="#check" data-jump><img src="img/on1b.webp" alt="" loading="lazy"><b data-t="cta"></b><span data-v="check"></span></a><a href="#past" data-jump><img src="img/on2.webp" alt="" loading="lazy"><b data-t="dpast"></b><span data-v="past"></span></a><a href="#sell" data-jump><img src="img/crate.webp" alt="" loading="lazy"><b data-t="dsell"></b><span data-v="sell"></span></a><a href="#store" data-jump><img src="img/store.webp" alt="" loading="lazy"><b data-t="dstore"></b></a><a href="#call" data-jump><img src="img/phone.webp" alt="" loading="lazy"><b data-t="dphone"></b></a><a href="#story" data-jump><img src="img/on0b.webp" alt="" loading="lazy"><b data-t="dwhy"></b></a></nav></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="langs" aria-labelledby="langh"><div class="langbox"><h2 id="langh" data-t="language"></h2><div class="langgrid" id="langgrid"></div></div></dialog>
 <noscript><p style="padding:2rem;position:relative;z-index:9">Parat helps onion farmers decide whether to sell today or wait. Please turn on JavaScript, or read <a href="project.html">about the project</a>.</p></noscript>

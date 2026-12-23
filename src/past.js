@@ -53,5 +53,5 @@ export function createPast($, { t, inr, state, lang, usePrice }) {
   const at = e => { const r = els.fig.getBoundingClientRect(); point(Math.max(0, Math.min(8, Math.round(((e.clientX - r.left) / r.width * W - LX) / (W - LX - 16) * 8)))); };
   els.fig.addEventListener('pointermove', at); els.fig.addEventListener('pointerdown', at);
   els.fig.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); point(Math.max(0, Math.min(8, +els.fig.dataset.i + k))); } });
-  return { names, draw, middle, text: () => els.paid.textContent, me };
+  return { market: () => me.id, names, draw, middle, text: () => els.paid.textContent, me };
 }

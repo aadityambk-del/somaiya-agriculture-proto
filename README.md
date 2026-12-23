@@ -83,7 +83,12 @@ The answer can also be read aloud, on devices that have a voice for that languag
 - **An onion you scroll open**, layer by layer, to see where the money goes
 - **A store you can fix**: raise the floor, open the sides, shade the roof, lower the heap
 - **A keypad phone demo**, for farmers without a smartphone (the real call service is planned, not built)
-- **Private by design**: nothing the farmer enters leaves the phone
+- **A dashboard** on the first screen, and a Menu button everywhere else, to jump straight to any part
+- **Selling**: the check becomes a WhatsApp message for a buyer or farmer group, beside the real routes into e-NAM, BigBasket, Blinkit and ONDC
+- **An [admin portal](https://aadityambk-del.github.io/somaiya-agriculture-proto/admin.html)** for farmer groups: read farmers' messages, see which heaps to sell first, and make one offer for a buyer. Try it with sample farmers
+- **Private by design**: nothing the farmer enters leaves the phone until they send it. The portal encrypts farmers' details on the group's own computer
+
+Parat is not a partner of these companies. Blinkit needs a registered business, so farmers reach it through their group
 
 ## The maths
 
@@ -114,7 +119,7 @@ To change it and rebuild:
 npm install
 npm run build
 npm test
-node test-ui.mjs   # needs Google Chrome
+node test-ui.mjs && node test-admin.mjs   # need Google Chrome
 npm run prices     # fetches this year's official prices and repeats the tests
 npm run deploy     # after committing: updates the live site
 ```
