@@ -1,46 +1,46 @@
 {
- "heaps": 43800,
+ "heaps": 62040,
  "lostPer100kg": {
   "wait": 17.8,
-  "history": 10.7,
-  "parat": 9.3
+  "history": 10,
+  "parat": 8.8
  },
  "mean": {
   "sell": 100,
-  "wait": 114,
-  "history": 111.1,
-  "parat": 112.3,
-  "perfect": 112.8
+  "wait": 111.9,
+  "history": 109.9,
+  "parat": 110.9,
+  "perfect": 111.3
  },
  "worstTenth": {
   "sell": 100,
-  "wait": 51.2,
-  "history": 63.9,
-  "parat": 67.1,
-  "perfect": 68.2
+  "wait": 50.4,
+  "history": 64.5,
+  "parat": 67.3,
+  "perfect": 68.3
  },
  "right": {
-  "history": 56.1,
+  "history": 56.3,
   "parat": 58.5
  },
  "groups": {
   "sound": {
-   "wait": 125.1,
-   "history": 117.5,
-   "parat": 119.8
+   "wait": 122.2,
+   "history": 115.6,
+   "parat": 117.4
   },
   "poor": {
-   "wait": 98.9,
-   "history": 101.7,
-   "parat": 103.2
+   "wait": 97.5,
+   "history": 101.4,
+   "parat": 102.8
   }
  },
  "paratVsWait": [
-  -5.7,
-  2.2
+  -5,
+  2.9
  ],
  "paratVsSell": [
-  6.1,
-  18.3
+  5.5,
+  16.3
  ]
 }

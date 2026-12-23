@@ -51,10 +51,10 @@ We replayed past seasons, letting Parat see only the years before each decision.
 <!-- results:start -->
 | For onions worth ₹100 today | Sell at once | Always wait | Follow Parat |
 |---|:---:|:---:|:---:|
-| Average result, 1,274 past decisions in 6 markets | ₹100 | ₹115 | **₹112** |
-| Average of the worst tenth, simulated heaps | ₹100 | ₹51 | **₹67** |
+| Average result, 1,802 past decisions in 9 markets | ₹100 | ₹113 | **₹111** |
+| Average of the worst tenth, simulated heaps | ₹100 | ₹50 | **₹67** |
 
-Always waiting earned ₹3 more per ₹100, with bigger losses in bad years. What Parat adds is protection when things go badly. No field trial has been run yet.
+Always waiting earned ₹2 more per ₹100, with bigger losses in bad years. What Parat adds is protection when things go badly. No field trial has been run yet.
 <!-- results:end -->
 
 ## Tap your word for onion
