@@ -3,6 +3,7 @@ import { decide } from './calc.js';
 import { createOnion } from './onion.js';
 import { sceneHTML, createStore, PER } from './scene.js';
 import { createHeap } from './heap.js';
+import { createPast, latest, MARKETS } from './past.js';
 import Lenis from 'lenis';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,7 +35,7 @@ const verdictText = () => $('#verdict').textContent + '. ' + $('#need').textCont
 const say = keys => keys === '@verdict' ? t('take') + ' ' + t('takeb') + ' ' + verdictText() : keys.split(' ').map(k => t(k)).join(' ').replace(/([^.?!।۔])\s(?=\S)/g, '$1 ');
 const current = () => $$('main>section').reduce((b, s) => { const r = s.getBoundingClientRect(), m = innerHeight * .55; return r.top <= m ? s : b; }, $('.hero'));
 $$('[data-listen]').forEach(b => b.addEventListener('click', () => {
-  if (b.dataset.listen) return speak(verdictText(), b);
+  if (b.dataset.listen) return speak(b.dataset.listen === '@paid' ? past.text() : verdictText(), b);
   const s = b.id === 'fab' ? current() : b.closest('section');
   if (s.id === 'story') { const a = $$('.beat').find(x => +x.style.opacity > .5); if (a) return speak($$('h2,p', a).map(x => x.textContent.trim()).join('. '), b); }
   speak(say(s.dataset.say), b);
@@ -56,7 +57,7 @@ function paint() {
   $('#langname').textContent = LANGS[lang][0];
   $$('[data-code]').forEach(b => b.setAttribute('aria-pressed', b.dataset.code === lang));
   $$('.fixes button').forEach(b => { $('b', b).textContent = t(b.dataset.fix); $('.txt span', b).textContent = t(b.dataset.fix + 'b'); });
-  renderAnswer(true); fixState(); phoneShow(); measure();
+  past.names(); renderAnswer(true); fixState(); phoneShow(); measure();
 }
 function setLang(l, animate = true) {
   if (!S[l] || (l === lang && animate)) return; hush(); store.set('parat-lang', l);
@@ -79,6 +80,7 @@ dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 /* ---------- the 20-onion check ---------- */
 const st = { bad: new Set(), pastBad: 0, pastN: 0, months: 2, price: 1200, quintals: 50, wait: 30, expected: 1500 };
+st.price = Math.round(latest(MARKETS[0]).price / 50) * 50; st.own = false; // starts from the latest official monthly average; own = the farmer has set an expected price
 const lim = { price: [100, 10000, 50], quintals: [1, 5000, 5], wait: [5, 120, 5], expected: [50, 20000, 50] };
 const tray = $('#tray');
 function fillTray() {
@@ -96,7 +98,7 @@ $('#months').innerHTML = [1, 2, 3, 4, 5, 6].map(m => `<button data-m="${m}">${m}
 $('#months').addEventListener('click', e => { const m = e.target.dataset.m; if (m) { st.months = +m; renderAnswer(); } });
 $$('.step').forEach(w => {
   const k = w.dataset.step, [lo, hi, inc] = lim[k], inp = $('input', w), [dn, up] = $$('button', w); let h1, h2;
-  const set = v => { st[k] = clamp(Math.round(v), lo, hi); if (k === 'price') st.expected = clamp(st.expected, Math.round(st.price * YR[0]), Math.round(st.price * YR[1])); renderAnswer(); };
+  const set = v => { st[k] = clamp(Math.round(v), lo, hi); if (k === 'expected') st.own = true; else if (k !== 'quintals') guess(); if (k === 'price') st.expected = clamp(st.expected, Math.round(st.price * YR[0]), Math.round(st.price * YR[1])); renderAnswer(); };
   [[dn, -1], [up, 1]].forEach(([b, s]) => {
     const go = () => set((s > 0 ? Math.floor(st[k] / inc) : Math.ceil(st[k] / inc)) * inc + s * inc), stop = () => { clearTimeout(h1); clearInterval(h2); };
     b.addEventListener('pointerdown', e => { if (e.button) return; h1 = setTimeout(() => { h2 = setInterval(go, 80); }, 420); });
@@ -129,14 +131,17 @@ function renderAnswer(force) {
   const line = key => Array.from({ length: 25 }, (_, i) => { const d = i * 5; return [i / 24 * 100, clamp(yOf(d ? calc(k, n, { wait: d })[key] : st.price), -5, 105)]; });
   const P = a => a.map(p => p.map(x => x.toFixed(2)).join(' ')).join('L'), hi = line('needHi'), lo = line('needLo');
   $('#zw').setAttribute('d', `M0 0L${P(hi)}L100 0Z`); $('#zc').setAttribute('d', `M${P(hi)}L${P([...lo].reverse())}Z`); $('#ln').setAttribute('d', 'M' + P(line('need')));
-  target = { x: st.wait / 120 * 100, y: clamp(yOf(st.expected), 0, 100) }; if (!pos || calm.matches) { pos = { ...target }; } placeDrag();
+  target = { x: st.wait / 120 * 100, y: clamp(yOf(st.expected), 0, 100) }; if (!pos || calm.matches) { pos = { ...target }; } placeDrag(); pastSoon();
 }
+const past = createPast($, { t, inr, lang: () => lang, state: () => { const bad = st.pastBad + st.bad.size, n = st.pastN + 20; return { bad, n, daysStored: st.months * 30, wait: st.wait, price: st.price, good: st.quintals * (1 - bad / n) }; }, usePrice: p => { st.price = clamp(p, ...lim.price); st.own = false; guess(); renderAnswer(); } });
+function guess() { if (!st.own) st.expected = clamp(Math.round(past.middle(st.price, st.wait) / 10) * 10, Math.round(st.price * YR[0]), Math.round(st.price * YR[1])); } guess();
+let pastDue = 0; const pastSoon = () => { cancelAnimationFrame(pastDue); pastDue = requestAnimationFrame(past.draw); };
 const placeDrag = () => { const w = pad.clientWidth, h = pad.clientHeight; drag.style.transform = `translate(${pos.x / 100 * w}px,${pos.y / 100 * h}px)`; };
-let held = false; const fromPointer = e => { const r = pad.getBoundingClientRect(); st.wait = clamp(Math.round((e.clientX - r.left) / r.width * 120), 5, 120); st.expected = Math.max(10, Math.round(st.price * lerp(YR[1], YR[0], clamp((e.clientY - r.top) / r.height, 0, 1)) / 10) * 10); renderAnswer(); };
+let held = false; const fromPointer = e => { st.own = true; const r = pad.getBoundingClientRect(); st.wait = clamp(Math.round((e.clientX - r.left) / r.width * 120), 5, 120); st.expected = Math.max(10, Math.round(st.price * lerp(YR[1], YR[0], clamp((e.clientY - r.top) / r.height, 0, 1)) / 10) * 10); renderAnswer(); };
 pad.addEventListener('pointerdown', e => { if (e.button) return; held = true; pad.setPointerCapture(e.pointerId); pad.classList.add('held'); fromPointer(e); });
 pad.addEventListener('pointermove', e => { if (held) fromPointer(e); });
 ['pointerup', 'pointercancel'].forEach(x => pad.addEventListener(x, () => { held = false; pad.classList.remove('held'); }));
-drag.addEventListener('keydown', e => { const m = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 50], ArrowDown: [0, -50] }[e.key]; if (!m) return; e.preventDefault(); st.wait = clamp(st.wait + m[0], 5, 120); st.expected = clamp(st.expected + m[1], Math.round(st.price * YR[0]), Math.round(st.price * YR[1])); renderAnswer(); });
+drag.addEventListener('keydown', e => { const m = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!m) return; e.preventDefault(); st.own = true; st.wait = clamp(st.wait + m[0], 5, 120); st.expected = clamp(st.expected + m[1] * Math.max(10, Math.round(st.price / 240) * 10), Math.round(st.price * YR[0]), Math.round(st.price * YR[1])); renderAnswer(); });
 
 /* ---------- the store ---------- */
 const scene = $('#scene'); scene.innerHTML = sceneHTML(); const film = createStore(scene); const fixed = new Set(), FIX = ['floor', 'side', 'roof', 'heap'];
@@ -187,6 +192,7 @@ const spots = $$('.stage .spot'), beats = $$('.beat'), nums = $$('.behind span')
 const WIN = [[-1, -.5, .045, .085], [.10, .14, .28, .32], [.34, .38, .48, .52], [.55, .59, .74, .79], [.84, .89, 2, 3]], STOPS = [0, .26, .46, .72, 1];
 const fade = (q, w) => Math.min(ease((q - w[0]) / (w[1] - w[0])), 1 - ease((q - w[2]) / (w[3] - w[2])));
 let M = {}, q = 0, cq = 1, mx = 0, my = 0, tx = 0, ty = 0, last = performance.now(), shut = false;
+const setK = (e, k) => { if (e._k !== k) e.style.setProperty('--k', e._k = k); }; // writing an unchanged value still costs a restyle
 function measure() { const V = innerHeight; const h = $('#spotHero').getBoundingClientRect(); for (const e of ['#earth', '#turf']) $(e).style.top = h.top + scrollY + h.height * .5 + h.width * .36 + 'px'; heap.resize(); sp = -1; M = { V, ground: h.top + scrollY + h.height * .5 + h.width * .36, storyTop: story.offsetTop, storyH: story.offsetHeight, spots: spots.map(s => { const r = s.getBoundingClientRect(), p = stage.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - p.top + r.height / 2, r: r.width / 2 }; }) }; }
 const rectPose = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
 const mix = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), r: lerp(a.r, b.r, k) });
@@ -201,8 +207,8 @@ function frame(now) {
   if (inStory || shut) { beats.forEach((b, i) => { const o = fade(q, WIN[i]), c = i === 4 ? 0 : -50, m = innerWidth <= 900; b.style.opacity = o; b.style.visibility = o > .01 ? 'visible' : 'hidden'; const h = b.firstElementChild; if (o > .3) h.classList.add('in'); else if (o < .02) h.classList.remove('in'); b.style.transform = `translate(${i === 4 && !m ? '-50%' : 0},calc(${m ? 0 : c}% + ${red ? 0 : (1 - o) * (q < (WIN[i][1] + WIN[i][2]) / 2 ? 40 : -40)}px))`; });
     nums.forEach((s, i) => { const w = WIN[i + 1], o = fade(q, w); s.style.opacity = inStory ? o : 0; const top = [22, 22, 8][i], c = Math.round(top * ease((q - w[0]) / (w[1] - w[0] + .06))) + '%'; if (s.textContent !== c) s.textContent = c; s.style.transform = red ? '' : `translateY(${((w[0] + w[3]) / 2 - q) * 130}vh)`; }); }
   if (inStory) { const lost = 22.15 * ease((q - .10) / .18) + 21.96 * ease((q - .34) / .14) + 7.65 * ease((q - .55) / .20), g = $('.gauge'); g.style.opacity = Math.min(ease((q - .05) / .05), 1); const b = $('#gauge'); b.style.transform = `translateY(${lost / 100 * g.offsetHeight}px)`; b.firstChild.textContent = Math.round(100 - lost) + '%'; }
-  const sr0 = split.getBoundingClientRect(), st0 = $('#store').getBoundingClientRect(); if (sr0.top < V && sr0.bottom > 0) { split.style.setProperty('--k', ease(sr0.top / V * 1.6).toFixed(3)); let p = clamp(-sr0.top / (sr0.height - 2 * V), 0, 1); if (red) p = p < .45 ? .3 : p < .7 ? .68 : 1; const nsp = red || sp < 0 ? p : lerp(sp, p, 1 - Math.exp(-dt * 11)); if (Math.abs(nsp - sp) > .00004) paintSplit(sp = nsp, innerWidth, V); }
-  if (st0.top < V && st0.bottom > 0) { $('#store').style.setProperty('--k', ease(st0.top / V * 1.6).toFixed(3)); const p = clamp(-st0.top / (st0.height - V), 0, 1), s = Math.min(3, Math.floor(p * 4.3 - .25)); $('#arc').style.strokeDashoffset = 1 - p; if (s !== step) fixState(s); film.tick((s + 1) * PER, dt, red); }
+  const sr0 = split.getBoundingClientRect(), st0 = $('#store').getBoundingClientRect(); if (sr0.top < V && sr0.bottom > 0) { setK(split, ease(sr0.top / V * 1.6).toFixed(3)); let p = clamp(-sr0.top / (sr0.height - 2 * V), 0, 1); if (red) p = p < .45 ? .3 : p < .7 ? .68 : 1; const nsp = red || sp < 0 ? p : lerp(sp, p, 1 - Math.exp(-dt * 11)); if (Math.abs(nsp - sp) > .00004) paintSplit(sp = nsp, innerWidth, V); }
+  if (st0.top < V && st0.bottom > 0) { setK($('#store'), ease(st0.top / V * 1.6).toFixed(3)); const p = clamp(-st0.top / (st0.height - V), 0, 1), s = Math.min(3, Math.floor(p * 4.3 - .25)); $('#arc').style.strokeDashoffset = 1 - p; if (s !== step) fixState(s); film.tick((s + 1) * PER, dt, red); }
   if (st0.top < V * 5) film.load(); if (sr0.top < V * 5) heap.load();
   const near = moved && !red && ((inStory && q > .08) || (sr0.top < V * .3 && sp < .5 && sr0.bottom > V)) && !dlg.open; trail.classList.toggle('on', !!near); if (near && !trail.matches(':hover')) { const w = trail.offsetWidth, kk = 1 - Math.exp(-dt * 7); trx = lerp(trx, clamp(px + 22, 8, innerWidth - w - 14), kk); tryy = lerp(tryy, clamp(py + 24, 8, V - 150), kk); trail.style.transform = `translate(${trx}px,${tryy}px)`; }
   shut = inStory;

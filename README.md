@@ -38,6 +38,25 @@ No average can tell one farmer about one heap. Their own onions can.
 
 Parat never predicts the market. It gives the farmer **the price to beat**, and the farmer decides whether the market will reach it.
 
+## What happened in past years
+
+<img src="docs/past.jpg" width="100%" alt="Past years drawn as onions: fresh ones stand above the soil for years when waiting paid, and rotten ones lie below it for years when waiting lost money. Beside them, a graph shows where prices went from this month">
+
+The farmer picks a market and a month. Parat replays every year since 2009 using official prices and losses like theirs. **A fresh onion above the soil is a year when waiting paid. A rotten one below it is a year when it lost.**
+
+## Does it work?
+
+We replayed past seasons, letting Parat see only the years before each decision. The results are on the [page for governments and partners](https://aadityambk-del.github.io/somaiya-agriculture-proto/government.html), with the costs, a business model and a pilot plan.
+
+<!-- results:start -->
+| For onions worth ₹100 today | Sell at once | Always wait | Follow Parat |
+|---|:---:|:---:|:---:|
+| Average result, 1,274 past decisions in 6 markets | ₹100 | ₹115 | **₹112** |
+| Average of the worst tenth, simulated heaps | ₹100 | ₹51 | **₹67** |
+
+Always waiting earned ₹3 more per ₹100, with bigger losses in bad years. What Parat adds is protection when things go badly. No field trial has been run yet.
+<!-- results:end -->
+
 ## Tap your word for onion
 
 The first screen shows the word "onion" in 16 languages. Tap yours and the whole site changes to it.
@@ -96,6 +115,7 @@ npm install
 npm run build
 npm test
 node test-ui.mjs   # needs Google Chrome
+npm run prices     # fetches this year's official prices and repeats the tests
 npm run deploy     # after committing: updates the live site
 ```
 
@@ -103,6 +123,7 @@ npm run deploy     # after committing: updates the live site
 |---|---|
 | [`site/`](site) | The finished website |
 | [`src/`](src) | Source code, the calculation, and every line in 16 languages |
+| [`data/`](data) | Official monthly prices, the replay of past seasons and the simulation |
 | [`render/`](render) | The 3D scenes behind the onions, soil, grass and store |
 
 Built with plain HTML, CSS and JavaScript, plus [Three.js](https://threejs.org) for the onion. The pictures are 3D renders made for this project, not photographs.
@@ -113,6 +134,9 @@ Built with plain HTML, CSS and JavaScript, plus [Three.js](https://threejs.org) 
 2. ICAR, [Onion cold storage: potential to stabilize price fluctuation](https://icar.org.in/en/node/4701)
 3. Khapte and others, Indian Horticulture, 2023, [An innovative onion storage structure](https://epubs.icar.org.in/index.php/IndHort/article/download/126543/51056/472746)
 4. National Horticulture Board, [Onion: post harvest technology](https://www.nhb.gov.in/pdf/vegetable/onion/oni009.pdf): the basis for the store fixes
+5. Directorate of Marketing and Inspection, [Agmarknet](https://agmarknet.gov.in/): monthly wholesale onion prices by market
+6. Saurav Singla, [Lasalgaon Onion Data](https://data.mendeley.com/datasets/9dn4g8m97m), from NHRDF records, CC BY 4.0: used to check the method on older years
+7. Joshi and others, 2025, [Economic evaluation of onion storage structures](https://www.doi.org/10.33545/26180723.2025.v8.i5b.1865): storage losses and costs in Western Maharashtra
 
 Fonts: [Anek](https://github.com/EkType/Anek) and others, under the [SIL Open Font License](site/fonts/OFL.txt).
 

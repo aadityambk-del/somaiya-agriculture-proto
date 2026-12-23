@@ -1,0 +1,18 @@
+// SIMULATION: real prices, made-up heaps. What is checking 20 onions worth when stores differ?
+// Heaps: daily spoilage is spread so that the bad share after 180 days runs from about 9% to 55% (10th to 90th percentile), the range reported between improved and ordinary stores.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { years, ratio, idx } from '../src/market.js'; import { left, spoilRate } from '../src/calc.js';
+const MK = JSON.parse(readFileSync(new URL('../src/market.json', import.meta.url))).markets; let s0 = 11; const U = () => (s0 = (s0 * 16807) % 2147483647) / 2147483647, Z = () => Math.sqrt(-2 * Math.log(U())) * Math.cos(2 * Math.PI * U());
+const MED = -Math.log(1 - .25) / 180, SIG = .81, H = 60, avg = spoilRate({ bad: 0, n: 0, daysStored: 0 }).mid, names = ['sell', 'wait', 'history', 'parat', 'perfect'], got = Object.fromEntries(names.map(n => [n, []])), yr = [], good = { history: 0, parat: 0 }, group = { sound: { wait: [], history: [], parat: [] }, poor: { wait: [], history: [], parat: [] } }; let N = 0; const gone = { wait: 0, history: 0, parat: 0 };
+for (const s of Object.values(MK)) for (let y = 2016; y <= 2026; y++) for (const m of [4, 5, 6, 7, 8, 9]) for (const w of [30, 60, 90]) {
+  const i = idx(s, y, m), real = ratio(s, i, w); if (!real) continue; const past = years(s, m, w, i + 1).map(o => o.r); if (past.length < 5) continue;
+  const pays = k => (past.filter(r => r * k > 1).length + 1) / (past.length + 2) >= .5;
+  for (let h = 0; h < 40; h++) { const r = MED * Math.exp(SIG * Z()), pb = 1 - Math.exp(-r * H); let bad = 0; for (let j = 0; j < 20; j++) bad += U() < pb; const keep = left(r, w), v = real * keep, hist = pays(left(avg, w)), chk = pays(left(spoilRate({ bad, n: 20, daysStored: H }).mid, w)), perf = pays(keep);
+    const res = { sell: 1, wait: v, history: hist ? v : 1, parat: chk ? v : 1, perfect: perf ? v : 1 }; for (const n of names) got[n].push(res[n]); good.history += (hist === v > 1); good.parat += (chk === v > 1); yr.push(y); N++; gone.wait += 1 - keep; gone.history += hist ? 1 - keep : 0; gone.parat += chk ? 1 - keep : 0;
+    const g = pb < .06 ? group.sound : pb > .14 ? group.poor : null; if (g) for (const n in g) g[n].push(res[n]); }
+}
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length, tail = a => { const b = [...a].sort((x, y) => x - y); return mean(b.slice(0, b.length / 10 | 0)); }, R = x => +(x * 100).toFixed(1);
+const out = { heaps: N, lostPer100kg: { wait: R(gone.wait / N), history: R(gone.history / N), parat: R(gone.parat / N) }, mean: {}, worstTenth: {}, right: { history: R(good.history / N), parat: R(good.parat / N) }, groups: Object.fromEntries(Object.entries(group).map(([k, g]) => [k, Object.fromEntries(Object.entries(g).map(([n, a]) => [n, R(mean(a))]))])) };
+for (const n of names) { out.mean[n] = R(mean(got[n])); out.worstTenth[n] = R(tail(got[n])); }
+const by = {}; yr.forEach((y, i) => { (by[y] ||= []).push(i); }); const ys = Object.keys(by), sum = ys.map(y => by[y].reduce((a, i) => [a[0] + got.parat[i] - got.wait[i], a[1] + got.parat[i] - 1, a[2] + 1], [0, 0, 0])); const B = Array.from({ length: 2000 }, () => { let a = 0, b = 0, c = 0; for (const _ of ys) { const t = sum[Math.floor(U() * ys.length)]; a += t[0]; b += t[1]; c += t[2]; } return [a / c * 100, b / c * 100]; }), ci = k => { const v = B.map(x => x[k]).sort((a, b) => a - b); return [+v[200].toFixed(1), +v[1800].toFixed(1)]; };
+out.paratVsWait = ci(0); out.paratVsSell = ci(1); writeFileSync(new URL('./value.json', import.meta.url), JSON.stringify(out, null, 1)); console.log(JSON.stringify(out, null, 1));

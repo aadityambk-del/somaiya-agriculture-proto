@@ -1,0 +1,46 @@
+{
+ "heaps": 43800,
+ "lostPer100kg": {
+  "wait": 17.8,
+  "history": 10.7,
+  "parat": 9.3
+ },
+ "mean": {
+  "sell": 100,
+  "wait": 114,
+  "history": 111.1,
+  "parat": 112.3,
+  "perfect": 112.8
+ },
+ "worstTenth": {
+  "sell": 100,
+  "wait": 51.2,
+  "history": 63.9,
+  "parat": 67.1,
+  "perfect": 68.2
+ },
+ "right": {
+  "history": 56.1,
+  "parat": 58.5
+ },
+ "groups": {
+  "sound": {
+   "wait": 125.1,
+   "history": 117.5,
+   "parat": 119.8
+  },
+  "poor": {
+   "wait": 98.9,
+   "history": 101.7,
+   "parat": 103.2
+  }
+ },
+ "paratVsWait": [
+  -5.7,
+  2.2
+ ],
+ "paratVsSell": [
+  6.1,
+  18.3
+ ]
+}
