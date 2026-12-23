@@ -1,0 +1,7 @@
+node_modules/
+model/
+render/.lab.js
+.DS_Store
+# working notes and unfinished work
+BRIEF.md
+src/net.js

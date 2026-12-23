@@ -1,0 +1,12 @@
+@font-face{font-family:Anek;src:url(fonts/latin.woff2) format('woff2');font-weight:100 800;font-stretch:75% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+200E-206F,U+2212}
+@font-face{font-family:Anek;src:url(fonts/latin-ext.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+2020,U+20A0-20AB,U+2113}
+@font-face{font-family:A-devanagari;src:url(fonts/devanagari.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:A-gujarati;src:url(fonts/gujarati.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0A80-0AFF,U+0964-0965,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:A-gurmukhi;src:url(fonts/gurmukhi.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0A01-0A76,U+0964-0965,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:A-bangla;src:url(fonts/bangla.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0980-09FE,U+0964-0965,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:A-odia;src:url(fonts/odia.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0B01-0B77,U+0964-0965,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:A-tamil;src:url(fonts/tamil.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0B82-0BFA,U+0964-0965,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:A-telugu;src:url(fonts/telugu.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0C00-0C7F,U+0964-0965,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:A-kannada;src:url(fonts/kannada.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0C80-0CF3,U+0964-0965,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:A-malayalam;src:url(fonts/malayalam.woff2) format('woff2');font-weight:100 800;font-display:swap;unicode-range:U+0D00-0D7F,U+0964-0965,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:A-urdu;src:url(fonts/urdu.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+0964-0965,U+200C-200D,U+20B9,U+25CC}

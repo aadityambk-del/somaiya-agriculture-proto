@@ -1,0 +1,12 @@
+import assert from 'node:assert';import {decide,left,spoilRate,ICAR} from './src/calc.js';
+const b={bad:2,n:20,daysStored:60,price:1200,quintals:50,wait:30,expected:1300};
+const x=decide(b);console.log(x);
+assert(x.needLo<x.need&&x.need<x.needHi);
+assert(decide({...b,bad:8}).need>x.need,'more bad onions raises the price needed');
+assert(decide({...b,wait:90}).need>x.need,'longer wait raises the price needed');
+assert.equal(decide({...b,expected:1200}).verdict,'sell');assert.equal(decide({...b,expected:2000}).verdict,'wait');
+assert(Math.abs(decide({...b,expected:x.need}).later-x.now)<1e-6,'break-even balances');
+const a=decide({...b,bad:4,n:40});assert(a.needHi-a.needLo<x.needHi-x.needLo,'40 onions is surer than 20');
+const tot=1-left(spoilRate({bad:0,n:0,daysStored:0}).mid,180);console.log('no sample, 180 days loses',tot.toFixed(3));
+assert(tot>.42&&tot<.52);for(let k=0;k<=20;k++)for(let d=0;d<=120;d+=10)assert(isFinite(decide({...b,bad:k,wait:d}).needHi));
+console.log('calc ok');
