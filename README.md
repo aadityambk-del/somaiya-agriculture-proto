@@ -46,12 +46,12 @@ The first screen shows the word "onion" in 16 languages. Tap yours and the whole
 
 <div align="center">
 
-| | | | |
-|:---:|:---:|:---:|:---:|
-| **Onion**<br>English | **प्याज़**<br>Hindi | **कांदा**<br>Marathi | **ડુંગળી**<br>Gujarati |
-| **ਪਿਆਜ਼**<br>Punjabi | **পেঁয়াজ**<br>Bengali | **வெங்காயம்**<br>Tamil | **ఉల్లిపాయ**<br>Telugu |
-| **ಈರುಳ್ಳಿ**<br>Kannada | **ഉള്ളി**<br>Malayalam | **ପିଆଜ**<br>Odia | **পিঁয়াজ**<br>Assamese |
-| **پیاز**<br>Urdu | **प्याज**<br>Nepali | **कांदो**<br>Konkani | **पियाज**<br>Maithili |
+<table>
+<tr><td align="center" width="180"><b>Onion</b><br>English</td><td align="center" width="180"><b>प्याज़</b><br>Hindi</td><td align="center" width="180"><b>कांदा</b><br>Marathi</td><td align="center" width="180"><b>ડુંગળી</b><br>Gujarati</td></tr>
+<tr><td align="center" width="180"><b>ਪਿਆਜ਼</b><br>Punjabi</td><td align="center" width="180"><b>পেঁয়াজ</b><br>Bengali</td><td align="center" width="180"><b>வெங்காயம்</b><br>Tamil</td><td align="center" width="180"><b>ఉల్లిపాయ</b><br>Telugu</td></tr>
+<tr><td align="center" width="180"><b>ಈರುಳ್ಳಿ</b><br>Kannada</td><td align="center" width="180"><b>ഉള്ളി</b><br>Malayalam</td><td align="center" width="180"><b>ପିଆଜ</b><br>Odia</td><td align="center" width="180"><b>পিঁয়াজ</b><br>Assamese</td></tr>
+<tr><td align="center" width="180"><b>پیاز</b><br>Urdu</td><td align="center" width="180"><b>प्याज</b><br>Nepali</td><td align="center" width="180"><b>कांदो</b><br>Konkani</td><td align="center" width="180"><b>पियाज</b><br>Maithili</td></tr>
+</table>
 
 </div>
 
@@ -68,27 +68,7 @@ The answer can also be read aloud, on devices that have a voice for that languag
 
 The whole decision is one small file, [`src/calc.js`](src/calc.js).
 
-```mermaid
-flowchart LR
-  A[20 onions<br>how many are bad?] --> C
-  B[ICAR storage trial<br>starting estimate] --> C
-  C[How fast this<br>heap is spoiling] --> D
-  E[Weight lost<br>to drying] --> D
-  D[Share left on<br>the chosen day] --> F
-  G[Today's price] --> F
-  F{Price to beat}
-  F --> H[Waiting can pay]
-  F --> I[Too close to say]
-  F --> J[Sell today]
-  classDef in fill:#F9EDF3,stroke:#A3245F,color:#3A1428
-  classDef green fill:#D9EDC8,stroke:#2F7A34,color:#3A1428
-  classDef yellow fill:#FFEFB8,stroke:#C28A17,color:#3A1428
-  classDef pink fill:#FBD5E1,stroke:#A3245F,color:#3A1428
-  class A,B,C,D,E,F,G in
-  class H green
-  class I yellow
-  class J pink
-```
+<img src="docs/maths.svg" width="100%" alt="The bad onions out of 20 and an ICAR storage trial give how fast the heap spoils. With drying, that gives the share left on the chosen day. With today's price, that gives the price to beat, which leads to Waiting can pay, Too close to say, or Sell today">
 
 > price to beat = today's price ÷ share of today's good weight still left
 
