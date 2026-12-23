@@ -1,12 +1,10 @@
 <div align="center">
 
+<img src="docs/banner.svg" width="100%" alt="Sell today, or wait? A red onion stands in swaying grass while the word for onion in 16 languages circles around it">
+
 # Parat · परत
 
-### Sell today, or wait?
-
-Twenty onions can tell a farmer which choice leaves more money.
-
-<img src="docs/parat.gif" width="100%" alt="Scrolling through Parat: an onion in the soil opens layer by layer, a heap of onions spoils month by month, and an onion store is rebuilt so air can pass through">
+**Twenty onions can tell a farmer which choice leaves more money: selling today, or waiting.**
 
 **[See how it works](#how-it-works)** &nbsp;&nbsp; **[Run it](#run-it)** &nbsp;&nbsp; **[The maths](#the-maths)** &nbsp;&nbsp; **[Sources](#sources)**
 
@@ -24,7 +22,7 @@ No average can tell one farmer about one heap. Their own onions can.
 
 ## How it works
 
-<img src="docs/check.jpg" width="100%" alt="The onion check: a crate of 20 onions with 3 marked bad, beside a yellow paper slip that says Too close to say and compares ₹51,000 today with ₹50,512 after 43 days">
+<img src="docs/check.gif" width="100%" alt="Three bad onions are tapped in a crate of 20. The onion is then dragged across the slip, and its paper turns pink for Sell today, green for Waiting can pay and yellow for Too close to say">
 
 1. **Take out 20 onions** from the top, middle and bottom of the heap, and tap the bad ones.
 2. **Drag the onion** to the day and price you expect.
@@ -58,6 +56,8 @@ The first screen shows the word "onion" in 16 languages. Tap yours and the whole
 The answer can also be read aloud, on devices that have a voice for that language.
 
 ## What else is inside
+
+<img src="docs/parat.gif" width="100%" alt="Scrolling through Parat: an onion in the soil opens layer by layer, a heap of onions spoils month by month, and an onion store is rebuilt so air can pass through">
 
 - **An onion you scroll open**, layer by layer, to see where the money goes
 - **A store you can fix**: raise the floor, open the sides, shade the roof, lower the heap
