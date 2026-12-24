@@ -1,6 +1,6 @@
 // Walk-forward test: for every month since 2016, decide using only the years before it, then see what really happened.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { outlook, years, ratio, idx } from '../src/market.js';
+import { odds, years, ratio, similar, idx } from '../src/market.js';
 import { left, spoilRate } from '../src/calc.js';
 const MK = JSON.parse(readFileSync(new URL('../src/market.json', import.meta.url))), SAMPLE = { bad: 2, n: 20, daysStored: 60 }, keepR = spoilRate(SAMPLE).mid;
 const SEASON = [3, 4, 5, 6, 7, 8, 9]; // April to October: when rabi onions sit in stores
@@ -10,7 +10,7 @@ export function run({ waits = [30, 60, 90], keepOf = w => left(keepR, w), cut = 
   for (const [id, s] of Object.entries(MK.markets)) for (let y = from; y <= 2026; y++) for (const m of SEASON) for (const w of waits) {
     const i = idx(s, y, m), real = ratio(s, i, w); if (!real) continue;
     const past = years(s, m, w, i + 1).map(o => o.r * keepOf(w)); if (past.length < 5) continue;   // only records complete by month i
-    const chance = (past.filter(v => v > 1).length + 1) / (past.length + 2), got = real * keepOf(w); rows.push({ id, y, m, w, chance, got, won: got > 1 ? 1 : 0, wait: chance >= cut, lo: [...past].sort((a, b) => a - b), n: past.length });
+    const chance = odds(similar(s, { month: m, wait: w, before: i + 1 }), keepOf(w)).p, got = real * keepOf(w); rows.push({ id, y, m, w, chance, got, won: got > 1 ? 1 : 0, wait: chance >= cut, lo: [...past].sort((a, b) => a - b), n: past.length });
   }
   return rows;
 }

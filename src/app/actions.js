@@ -2,7 +2,7 @@
 import { flushSync } from 'react-dom';
 import { decide } from '../calc.js';
 import { CROPS, isCrop } from '../crops.js';
-import { quant, years } from '../market.js';
+import { similar, wquant } from '../market.js';
 import { latest, marketsOf } from '../markets.js';
 import { S } from '../strings.js';
 import { calm, disk, freshCheck, get, newTray, set } from './store.js';
@@ -15,9 +15,11 @@ export const sample = (s = get()) => ({ bad: s.pastBad + s.bad.size, n: s.pastN 
 export const calc = (s = get(), over = {}) => decide({ ...sample(s), daysStored: daysStored(s), crop: CROPS[s.crop], price: s.price, quintals: s.quintals, wait: s.wait, expected: s.expected, ...over });
 export const verdictKey = r => ({ sell: 'vSell', wait: 'vWait', close: 'vClose' })[r.verdict], needText = (r, d) => t('need', { d, p: inr(Math.ceil(r.need / 10) * 10) });
 const inPad = (v, price) => clamp(v, Math.round(price * YR[0]), Math.round(price * YR[1]));
-// until the farmer says what price they expect, use the middle past year at this market, month and wait
+// past seasons at this market, around this time of year
+export const like = (s = get()) => similar(marketsOf(s.crop)[s.market], { month: s.month, wait: s.wait });
+// until the farmer says what price they expect, use the middle of those
 export function change(patch) {
-  const s = { ...get(), ...patch }; if (!s.own) { const mid = quant(years(marketsOf(s.crop)[s.market], s.month, s.wait).map(o => o.r), .5) * s.price; patch = { ...patch, expected: inPad(Math.round(mid / 10) * 10, s.price) }; }
+  const s = { ...get(), ...patch }; if (!s.own) { const mid = wquant(like(s), .5) * s.price; patch = { ...patch, expected: inPad(Math.round(mid / 10) * 10, s.price) }; }
   set(patch);
 }
 export function setNumber(k, v) {
@@ -31,7 +33,7 @@ export function toggleBad(i) { const bad = new Set(get().bad); bad.has(i) ? bad.
 export const checkMore = () => { const s = get(); set({ pastBad: s.pastBad + s.bad.size, pastN: s.pastN + 20, bad: new Set(), tray: newTray() }); };
 export const startAgain = () => set({ pastBad: 0, pastN: 0, bad: new Set(), tray: newTray() });
 let gone; export function toast(m) { set({ toast: m }); clearTimeout(gone); gone = setTimeout(() => set({ toast: '' }), 3600); }
-export const root = () => { const { lang, crop } = get(); document.documentElement.lang = lang; document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr'; document.body.dataset.kind = crop; };
+export const root = () => { const { lang, crop } = get(); document.documentElement.lang = lang; document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr'; document.body.dataset.kind = crop; document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.body).getPropertyValue('--ground').trim()); };
 // the page fades for a moment, changes, and keeps the reader on the same spot although the text length differs
 function swap(fn, then) {
   const go = () => { const back = engine.anchor(); flushSync(() => { fn(); root(); }); then?.(); engine.measure(); back(); requestAnimationFrame(() => document.body.classList.remove('sw')); };

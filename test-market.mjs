@@ -16,3 +16,8 @@ assert(checked > 300); console.log('market ok:', Object.keys(MK.markets).length,
 // the published page and README must carry the latest test results
 const BT = JSON.parse(readFileSync('data/backtest.json')), gov = readFileSync('site/government.html', 'utf8'), md = readFileSync('README.md', 'utf8'), num = BT.all.n.toLocaleString('en-IN') + ' past decisions';
 assert(gov.includes(num) && md.includes(num), 'run npm run build: the page or README is older than the data'); console.log('page and README match the results:', num);
+
+// chance from past seasons: later months must stay unseen, and more agreement means a narrower range
+{ const { similar, odds, wquant } = await import('./src/market.js'), f = { y0: 2000, p: Array.from({ length: 240 }, (_, i) => 100 + i) }, all = similar(f, { month: 3, wait: 60 }), cut = similar(f, { month: 3, wait: 60, before: 120 });
+  assert(cut.length < all.length && cut.every(o => o.y < 2010), 'only finished seasons count'); assert(Math.max(...all.map(o => o.w)) === 1 && all.some(o => o.w < 1), 'the same month counts most');
+  const a = odds(all, 1), c = odds(cut, 1); assert(a.p > c.p && a.hi - a.lo < c.hi - c.lo && a.lo < a.p && a.hi > a.p, 'more seasons, tighter range'); assert(odds([], 1).p === .5, 'nothing known means even odds'); assert(wquant([{ r: 1, w: 1 }, { r: 2, w: 5 }, { r: 3, w: 1 }], .5) === 2); console.log('chance ok'); }

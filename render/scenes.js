@@ -155,3 +155,4 @@ export async function cropShot({ kind, i = 0, k = 0, w = 640, h = 640, spp = 110
   const lie = kind === 'potato', o = await crop(kind, CSEED[kind][i], { dry, rot, spr, ra: 1.25, ry: lie ? 0 : .02 }), g = new THREE.Group(); o.rotation.y = turn; g.add(o); g.rotation.set(...POSE[kind]); scene.add(g);
   return { scene, camera: persp(kind === 'garlic' ? fov * 1.16 : fov, w / h, [0, 1.4, 9.2], [0, kind === 'garlic' ? .42 : 0, 0]), w, h, spp, exposure: 1.1, tone: 'neutral' };
 }
+export * from './harvest.js';

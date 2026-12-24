@@ -5,7 +5,7 @@ import { get, useApp } from './store.js';
 export { LANGS, C };
 export const inr = n => Math.round(n).toLocaleString('en-IN');
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), lerp = (a, b, t) => a + (b - a) * t, ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-export const iso = s => get().lang === 'ur' ? s.replace(/₹[\d,]+/g, '\u2066$&\u2069') : s; // keep ₹ in front of the number in right-to-left text
+export const iso = s => get().lang === 'ur' ? s.replace(/₹[\d,]+(\.\d+)?/g, '\u2066$&\u2069') : s; // keep ₹ in front of the number in right-to-left text
 export const pre = (c = get().crop) => c === 'onion' ? '' : c + '-', cropName = (c, l = get().lang) => c === 'onion' ? LANGS[l][1] : C[l][c];
 // onion has its own wording; the other crops share a set that names no crop, so the grammar holds in every language
 export function t(k, v) {

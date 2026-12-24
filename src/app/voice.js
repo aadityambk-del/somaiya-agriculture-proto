@@ -9,7 +9,7 @@ export const hush = () => { synth?.cancel(); if (get().talking) set({ talking: n
 export function speak(text, who) { // who = the button that asked; asking twice stops it
   const same = get().talking === who, { lang } = get(); hush(); if (same) return;
   let v; for (const c of LANGS[lang][2]) if ((v = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith(c.toLowerCase())))) break; if (!v) return toast(t('novoice'));
-  const u = new SpeechSynthesisUtterance(text.replace(/[\u2066\u2069]/g, '').replace(/₹\s?([\d,]+)/g, (_, n) => n.replace(/,/g, '') + ' ' + RUPEES[lang])); u.voice = v; u.lang = v.lang; u.rate = .88; set({ talking: who });
+  const u = new SpeechSynthesisUtterance(text.replace(/[\u2066\u2069]/g, '').replace(/₹\s?([\d,]+(?:\.\d+)?)/g, (_, n) => n.replace(/,/g, '') + ' ' + RUPEES[lang])); u.voice = v; u.lang = v.lang; u.rate = .88; set({ talking: who });
   u.onend = u.onerror = () => { if (get().talking === who) hush(); }; synth.speak(u);
 }
 const $ = s => document.querySelector(s), verdict = () => $('#verdict').textContent + '. ' + $('#need').textContent;

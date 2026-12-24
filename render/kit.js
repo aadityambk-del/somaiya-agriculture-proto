@@ -69,9 +69,9 @@ function skinNodes(id) {
   return { c, r: float(.30).add(fine.mul(.20)).add(smoothstep(.72, .86, s).mul(.35)).add(core.mul(.5)).sub(m.mul(.06)).clamp(.2, .95) };
 }
 // Bake a node graph over the 0..1 square into an 8-bit texture
-let baker;
+let baker, ready;
 export async function bake(node, w, h, srgb = true) {
-  if (!baker) { baker = new THREE.WebGPURenderer(); await baker.init(); }
+  ready ||= (async () => { const r = new THREE.WebGPURenderer(); await r.init(); return r; })(); baker = await ready; // several pictures may be asked for at once
   const m = new THREE.MeshBasicNodeMaterial(); m.fragmentNode = T.vec4(srgb ? T.sRGBTransferOETF(node.clamp(0, 1)) : node, 1); const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), sc = new THREE.Scene(); sc.add(q);
   const rt = new THREE.RenderTarget(w, h, { colorSpace: THREE.NoColorSpace }); baker.setRenderTarget(rt); baker.render(sc, new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1)); baker.setRenderTarget(null);
   const raw = await baker.readRenderTargetPixelsAsync(rt, 0, 0, w, h), bpr = raw.length / h | 0, d = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) d.set(raw.subarray(y * bpr, y * bpr + w * 4), (h - 1 - y) * w * 4); rt.dispose();

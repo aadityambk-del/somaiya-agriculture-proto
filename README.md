@@ -2,7 +2,7 @@
 
 <a href="https://aadityambk-del.github.io/somaiya-agriculture-proto/"><img src="docs/banner.svg" width="100%" alt="Sell today, or wait? A red onion stands in swaying grass while the word for onion in 16 languages circles around it"></a>
 
-# Parat · परत
+# Sahi Samay · सही समय
 
 **Twenty onions can tell a farmer which choice leaves more money: selling today, or waiting.**
 
@@ -36,32 +36,32 @@ No average can tell one farmer about one heap. Their own onions can.
 | 🟨 | **Too close to say** | 20 onions are not enough to be sure, so check 20 more |
 | 🟥 | **Sell today** | The losses would eat the gain |
 
-Parat never predicts the market. It gives the farmer **the price to beat**, and the farmer decides whether the market will reach it.
+Sahi Samay never predicts the market. It gives the farmer **the price to beat**, and the farmer decides whether the market will reach it.
 
 ## What happened in past years
 
 <img src="docs/past.jpg" width="100%" alt="Past years drawn as onions: fresh ones stand above the soil for years when waiting paid, and rotten ones lie below it for years when waiting lost money. Beside them, a graph shows where prices went from this month">
 
-The farmer picks a market and a month. Parat replays every year since 2009 using official prices and losses like theirs. **A fresh onion above the soil is a year when waiting paid. A rotten one below it is a year when it lost.**
+The farmer picks a market and a month. Sahi Samay replays every year since 2009 using official prices and losses like theirs. **A fresh onion above the soil is a year when waiting paid. A rotten one below it is a year when it lost.**
 
 ## Does it work?
 
-We replayed past seasons, letting Parat see only the years before each decision. The results are on the [page for governments and partners](https://aadityambk-del.github.io/somaiya-agriculture-proto/government.html), with the costs, a business model and a pilot plan.
+We replayed past seasons, letting Sahi Samay see only the years before each decision. The results are on the [page for governments and partners](https://aadityambk-del.github.io/somaiya-agriculture-proto/government.html), with the costs, a business model and a pilot plan.
 
 <!-- results:start -->
-| For onions worth ₹100 today | Sell at once | Always wait | Follow Parat |
+| For onions worth ₹100 today | Sell at once | Always wait | Follow Sahi Samay |
 |---|:---:|:---:|:---:|
 | Average result, 1,802 past decisions in 9 markets | ₹100 | ₹113 | **₹111** |
-| Average of the worst tenth, simulated heaps | ₹100 | ₹50 | **₹67** |
+| Average of the worst tenth, simulated heaps | ₹100 | ₹50 | **₹71** |
 
-Always waiting earned ₹2 more per ₹100, with bigger losses in bad years. What Parat adds is protection when things go badly. No field trial has been run yet.
+Always waiting earned ₹2 more per ₹100, with bigger losses in bad years. What Sahi Samay adds is protection when things go badly. No field trial has been run yet.
 <!-- results:end -->
 
 ## Tap your word for onion
 
 The first screen shows the word "onion" in 16 languages. Tap yours and the whole site changes to it.
 
-<img src="docs/phones.jpg" width="100%" alt="Parat on five phones, in Marathi, Gujarati, Hindi, Tamil and Urdu">
+<img src="docs/phones.jpg" width="100%" alt="Sahi Samay on five phones, in Marathi, Gujarati, Hindi, Tamil and Urdu">
 
 <div align="center">
 
@@ -78,7 +78,7 @@ The answer can also be read aloud, on devices that have a voice for that languag
 
 ## What else is inside
 
-<img src="docs/parat.gif" width="100%" alt="Scrolling through Parat: an onion in the soil opens layer by layer, a heap of onions spoils month by month, and an onion store is rebuilt so air can pass through">
+<img src="docs/parat.gif" width="100%" alt="Scrolling through Sahi Samay: an onion in the soil opens layer by layer, a heap of onions spoils month by month, and an onion store is rebuilt so air can pass through">
 
 - **An onion you scroll open**, layer by layer, to see where the money goes
 - **A store you can fix**: raise the floor, open the sides, shade the roof, lower the heap
@@ -88,17 +88,17 @@ The answer can also be read aloud, on devices that have a voice for that languag
 - **An [admin portal](https://aadityambk-del.github.io/somaiya-agriculture-proto/admin.html)** for farmer groups: read farmers' messages, see which heaps to sell first, and make one offer for a buyer. Try it with sample farmers
 - **Private by design**: nothing the farmer enters leaves the phone until they send it. The portal encrypts farmers' details on the group's own computer
 
-Parat is not a partner of these companies. Blinkit needs a registered business, so farmers reach it through their group
+Sahi Samay is not a partner of these companies. Blinkit needs a registered business, so farmers reach it through their group
 
 ## Four crops
 
 Choose onion, potato, garlic or apple on the first screen. Everything follows: the opening animation, the 20 to check, the market prices, the heap, the selling message and the words in all 16 languages.
 
 <!-- crops:start -->
-| For stock worth ₹100 today | Past decisions | Always wait | Follow Parat | Worst tenth, always wait | Worst tenth, Parat |
+| For stock worth ₹100 today | Past decisions | Always wait | Follow Sahi Samay | Worst tenth, always wait | Worst tenth, Sahi Samay |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Potato, 5 markets | 462 | ₹95 | **₹101** | ₹73 | **₹88** |
-| Garlic, 4 markets | 745 | ₹92 | **₹98** | ₹63 | **₹81** |
+| Potato, 5 markets | 462 | ₹95 | **₹101** | ₹73 | **₹93** |
+| Garlic, 4 markets | 745 | ₹92 | **₹99** | ₹63 | **₹100** |
 | Apple, 4 markets | 129 | ₹73 | **₹100** | ₹63 | **₹100** |
 <!-- crops:end -->
 
@@ -121,7 +121,7 @@ The whole decision is one small file, [`src/calc.js`](src/calc.js).
 | 5 | ₹1,400 | ₹1,640 | ₹1,910 |
 | 8 | ₹1,500 | ₹1,870 | ₹2,340 |
 
-**What it leaves out:** rent, labour, interest and lower prices for poorer onions, and the way rot speeds up in the monsoon. All of these make waiting look better than it is. Parat gives an estimate, and it needs field testing before farmers rely on it.
+**What it leaves out:** rent, labour, interest and lower prices for poorer onions, and the way rot speeds up in the monsoon. All of these make waiting look better than it is. Sahi Samay gives an estimate, and it needs field testing before farmers rely on it.
 
 ## Run it
 
@@ -166,6 +166,6 @@ Fonts: [Anek](https://github.com/EkType/Anek) and others, under the [SIL Open Fo
 <div align="center">
 <br>
 
-**Parat** means "layer" in Hindi and Marathi. In Marathi it also means "back again".
+**Sahi Samay** (सही समय) means "the right time" in Hindi and Marathi.
 
 </div>

@@ -1,9 +1,11 @@
 // The 20-item check and the pad: x is days, y is price as a multiple of today's price.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { left } from '../calc.js';
 import { CROPS } from '../crops.js';
-import { YR, calc, change, checkMore, needText, sample, startAgain, toggleBad, verdictKey } from './actions.js';
+import { odds, wilson } from '../market.js';
+import { YR, calc, change, checkMore, like, needText, sample, startAgain, toggleBad, verdictKey } from './actions.js';
 import { Bulb, Crops, Head, Listen, Money, Stepper } from './parts.jsx';
-import { calm, get, set, useApp } from './store.js';
+import { calm, get, set, useApp, useSlow } from './store.js';
 import { clamp, ease, inr, lerp, useT } from './text.js';
 const replay = e => { e.classList.remove('in'); void e.offsetWidth; e.classList.add('in'); };
 function Tray() {
@@ -53,6 +55,13 @@ const Answer = memo(function Answer({ touched }) {
     <p className="small">{t('est')}</p><p className="small" id="room" hidden={s.crop === 'onion'}>{t('room')}</p>
   </div>;
 });
+// the same answer to one decimal place, each with the range it could really lie in
+const pc = x => (x * 100).toFixed(1) + '%';
+const Exact = memo(function Exact() {
+  const t = useT(), s = useSlow(), c = CROPS[s.crop], { bad, n } = sample(s), r = calc(s), week = q => 1 - left(q, 7, c), kept = q => left(q, s.wait, c), o = odds(like(s), r.leftShare), top = Math.max(r.needHi, s.price) * 1.08, low = s.price * .9, X = v => (v - low) / (top - low), rs = v => '₹' + inr(v);
+  const rows = [['xbad', pc(bad / n), wilson(bad, n), pc, x => x], ['xweek', pc(week(r.r.mid)), [week(r.r.lo), week(r.r.hi)], pc, x => x * 5, week(r.r.mid)], ['xleft', pc(r.leftShare), [kept(r.r.hi), kept(r.r.lo)], pc, x => x, r.leftShare], ['xneed', rs(r.need), [r.needLo, r.needHi], rs, X, r.need], ['xrise', '₹' + ((r.need - s.price) / s.wait).toFixed(1), [(r.needLo - s.price) / s.wait, (r.needHi - s.price) / s.wait], v => '₹' + v.toFixed(1), v => v * s.wait / (top - s.price), (r.need - s.price) / s.wait], ['xchance', pc(o.p), [o.lo, o.hi], pc, x => x, o.p]];
+  return <section className="exact" id="exact" aria-labelledby="exacth"><h3 id="exacth">{t('exact')}</h3><dl>{rows.map(([k, v, [a, b], f, x, m = bad / n]) => <div key={k}><dt>{t(k, { d: s.wait })}</dt><dd id={k} dir="ltr">{v}</dd><i className="rng" aria-hidden="true" style={{ '--a': clamp(x(a), 0, 1), '--b': clamp(x(b), 0, 1), '--m': clamp(x(m), 0, 1) }} /><small>{t('xrange', { a: f(a), b: f(b) })}</small></div>)}</dl><p className="small">{t('xnote', { n: o.n })}</p></section>;
+});
 export function Check() { // listens only to what it shows, so a drag on the pad redraws the answer and nothing else
   useApp(s => s.bad); useApp(s => s.tray); useApp(s => s.months); const t = useT(), s = get(), { bad: k, n } = sample(s), touched = useRef(false), more = useRef(null), touch = () => { touched.current = true; }, checked = e => { if (e.key !== 'Tab' && !get().checked) set({ checked: true }); };
   return <section className="sheet tool" id="check" data-say="@verdict" onPointerDownCapture={touch} onKeyDownCapture={touch}><div className="wrap">
@@ -61,6 +70,6 @@ export function Check() { // listens only to what it shows, so a drag on the pad
       <Tray /><div className="trayrow"><output id="badn" className="badn">{t('badn', { k, n })}</output><span><button className="link" id="more" ref={more} onClick={checkMore}>{t('more20')}</button><button className="link" id="reset" hidden={!(n > 20 || k)} onClick={() => { startAgain(); more.current.focus({ preventScroll: true }); }}>{t('reset')}</button></span></div>
       <fieldset className="months"><legend>{t(s.crop === 'apple' ? 'storedw' : 'stored')}</legend><div id="months">{Array.from({ length: CROPS[s.crop].steps }, (_, i) => <button key={i} data-m={i + 1} aria-pressed={s.months === i + 1} onClick={() => set({ months: i + 1 })}>{i + 1}</button>)}</div></fieldset>
       <div className="two"><div className="field"><label htmlFor="price">{t('price')}</label><Stepper k="price" /><small>{t('perq')}</small></div><div className="field"><label htmlFor="quintals">{t('qty')}</label><Stepper k="quintals" /><small>{t('quin')}</small></div></div>
-    </div><Answer touched={touched} /></div>
+    </div><Answer touched={touched} /></div><Exact />
   </div></section>;
 }

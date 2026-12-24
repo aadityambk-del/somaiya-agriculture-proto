@@ -5,6 +5,7 @@ import { createOnion } from '../onion.js';
 import { createStore, PER } from '../scene.js';
 import { createHeap } from '../heap.js';
 import { createFilm } from '../cropfilm.js';
+import { createOrigin } from './origin.js';
 import { CROPS } from '../crops.js';
 import { calm, get, set } from './store.js';
 import { clamp, ease, lerp, t } from './text.js';
@@ -18,20 +19,20 @@ const mix = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), r: lerp(
 export const engine = { kick() {}, measure() {}, useCrop() {}, lock() {}, jump() {}, goFix() {}, anchor: () => () => {} }; // filled in when the page is ready
 export const figures = crop => { const c = CROPS[crop]; return [Math.round(c.story[0]), Math.round(c.story[1]), crop === 'onion' ? 8 : c.fig3 || 0]; };
 export function start() {
-  const lenis = calm.matches ? null : new Lenis({ lerp: .2, anchors: true, prevent: n => n.closest?.('dialog') }), film = createStore($('#scene')), heap = createHeap($('#heapc')), cropFilm = createFilm($('#cropc'));
+  const lenis = calm.matches ? null : new Lenis({ lerp: .2, anchors: true, prevent: n => n.closest?.('dialog') }), film = createStore($('#scene')), heap = createHeap($('#heapc')), cropFilm = createFilm($('#cropc')), origin = createOrigin();
   let gl = null; try { gl = createOnion($('#onion')); } catch { document.body.classList.add('nogl'); }
   const E = Object.fromEntries(Object.entries({ hl: '.hl', hr: '.hr', ls: '.hl span', rs: '.hr span', seam: '.seam', d: '#diamond', db: '#diamond b', dl: '.dl', df: '.df', cap: '.splitcap', heap: '#heap', heapc: '#heapc', bar: '#bar', fill: '.track i', lab: '#heaplab', split: '#split', store: '#store', story: '#story', stage: '.stage', close: '#close', call: '#call', check: '#check', scene: '#scene', arc: '#arc', gauge: '.gauge', gaugeB: '#gauge', gaugeT: '#gauge span', ring: '#ring', pick: '#pick', trail: '#trail', cropc: '#cropc', spotHero: '#spotHero', spotClose: '#spotClose', earth: '#earth', turf: '#turf' }).map(([k, s]) => [k, $(s)]));
   const spots = $$('.stage .spot'), beats = $$('.beat'), nums = $$('.behind span'), parallax = $$('[data-depth]', E.scene);
   let M = {}, q = 0, cq = 1, sp = -1, mx = 0, my = 0, tx = 0, ty = 0, last = performance.now(), shut = false, wasCovered = false, trx = 0, tryy = 0, px = 0, py = 0, moved = 0, figs = figures(get().crop), on = true;
   const look = (k, v) => { if (get()[k] !== v) set({ [k]: v }); };
 
-  function measure() { const V = innerHeight, h = E.spotHero.getBoundingClientRect(), ground = h.top + scrollY + h.height * .5 + h.width * .36; E.earth.style.top = E.turf.style.top = ground + 'px'; heap.resize(); sp = -1; const p = E.stage.getBoundingClientRect(); M = { V, ground, storyTop: E.story.offsetTop, storyH: E.story.offsetHeight, spots: spots.map(s => { const r = s.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - p.top + r.height / 2, r: r.width / 2 }; }) }; }
+  function measure() { const V = innerHeight, h = E.spotHero.getBoundingClientRect(), ground = h.top + scrollY + h.height * .5 + h.width * .36; E.earth.style.top = E.turf.style.top = ground + 'px'; origin.measure({ x: h.left + h.width / 2, y: h.top + scrollY + h.height / 2, r: h.width / 2 }, ground); heap.resize(); sp = -1; const p = E.stage.getBoundingClientRect(); M = { V, ground, storyTop: E.story.offsetTop, storyH: E.story.offsetHeight, spots: spots.map(s => { const r = s.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top - p.top + r.height / 2, r: r.width / 2 }; }) }; }
   const glide = y => lenis ? lenis.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: 'instant' });
   function jump(id) {
     const go = () => { lenis?.start(); const e = document.getElementById(id), y = () => e.getBoundingClientRect().top + scrollY; for (let i = 0; i < 3; i++) lenis ? lenis.scrollTo(y(), { immediate: true, force: true }) : scrollTo({ top: y(), behavior: 'instant' }); e.tabIndex = -1; e.focus({ preventScroll: true }); requestAnimationFrame(() => { if (Math.abs(e.getBoundingClientRect().top) > 4) scrollBy({ top: e.getBoundingClientRect().top, behavior: 'instant' }); document.body.classList.remove('sw'); }); };
     hush(); if (calm.matches) return go(); document.body.classList.add('sw'); setTimeout(go, 160);
   }
-  function useCrop(c) { figs = figures(c); heap.use(c); film.use(c); cropFilm.use(c === 'onion' ? '' : c); }
+  function useCrop(c) { figs = figures(c); heap.use(c); film.use(c); cropFilm.use(c === 'onion' ? '' : c); origin.use(c); measure(); }
   Object.assign(engine, { measure, jump, useCrop, kick: () => gl?.kick(), lock: x => x ? lenis?.stop() : lenis?.start(), goFix: i => glide(E.store.offsetTop + (E.store.offsetHeight - innerHeight) * (i + .55) / 4.3),
     anchor() { const s = current(), y = s.getBoundingClientRect().top; return () => scrollBy({ top: s.getBoundingClientRect().top - y, behavior: 'instant' }); } });
 
@@ -77,12 +78,12 @@ export function start() {
     /* one onion, potato, garlic or apple, moved and opened by the page */
     const onion = crop === 'onion', tilt = { x: mx, y: my }; if ((!gl && onion) || covered || document.hidden) return;
     if (cr.top <= V + 40) { // the layers come back: the story plays in reverse
-      const c = clamp(1 - (cr.top + cr.height - V) / (cr.height * .62), 0, 1), cg = red ? 0 : 1 - ease(c), at = rectPose(E.spotClose); cq = red ? 0 : lerp(cq, cg, 1 - Math.exp(-dt * 14)); return onion ? gl.render(cq, at, now / 1000, red ? 0 : dt, tilt, .9) : cropFilm.render(cq, at, tilt);
+      const c = clamp(1 - (cr.top + cr.height - V) / (cr.height * .62), 0, 1), cg = red ? 0 : 1 - ease(c), at = rectPose(E.spotClose); cq = red ? 0 : lerp(cq, cg, 1 - Math.exp(-dt * 14)); return onion ? gl.render(cq, at, now / 1000, red ? 0 : dt, tilt, .9) : (origin.ready && origin.tick(dt, y, false, true, red), cropFilm.render(cq, at, tilt));
     }
     cq = 1; const off = Math.max(0, M.storyTop - y), hp = rectPose(E.spotHero), from = [0, .12, .34, .55, .80], end = [0.07, .13, .42, .62, .90];
     let p = { ...M.spots[0] }; for (let i = 1; i < 5; i++) p = mix(p, M.spots[i], ease((q - from[i] + .06) / (end[i] - from[i] + .06)));
-    p.y += off; if (off > 0) p = mix(hp, { ...p, y: p.y - off }, ease(1 - off / M.storyTop));
-    if (!onion) return cropFilm.render(q, p, tilt);
+    p.y += off; const wild = !onion && origin.ready, into = wild ? ease((1 - off / M.storyTop - .30) / .70) : ease(1 - off / M.storyTop); if (off > 0) p = mix(wild ? origin.pose(dt, y, red) : hp, { ...p, y: p.y - off }, into);
+    if (!onion) { if (wild) { origin.layers(p, into, q, y, red); origin.tick(dt, y, inStory && q > .06, false, red); } return cropFilm.render(q, p, tilt, wild ? origin.extra(into) : undefined); }
     gl.render(q, p, now / 1000, red ? 0 : dt, tilt, 1 - ease((q - .02) / .1) * .75, ease(1 - off / M.storyTop) * (1 - ease((q - .05) / .07)), 1 - ease((q - .04) / .06), M.ground - y);
   }
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { px = e.clientX; py = e.clientY; moved = 1; tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
