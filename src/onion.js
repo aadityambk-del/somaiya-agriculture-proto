@@ -153,13 +153,17 @@ export function createOnion(canvas) {
   scene.traverse(o => { o.frustumCulled = false; });
 
   let W = 1, H = 1, spin = 0, kick = 0, angle = .4;
-  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); F.uAspect.value = Math.min(1.2, W / H / 1.5 + .12); };
+  // sharpness steps down by itself when frames keep arriving late, and never draws more pixels than a laptop screen needs
+  let ratio = Math.min(devicePixelRatio, small ? 1.75 : 2), slow = 0, seen = 0; const cap = () => renderer.setPixelRatio(Math.min(ratio, Math.max(1, Math.sqrt(5.4e6 / (innerWidth * innerHeight)))));
+  const pace = dt => { if (!dt || dt >= .05) return; seen++; if (dt > .0215) slow++; if (seen === 45) { if (slow > 18 && ratio > 1) { ratio = Math.max(1, ratio * .75); resize(); } seen = slow = 0; } };
+  const resize = () => { cap(); W = canvas.clientWidth; H = canvas.clientHeight; renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); F.uAspect.value = Math.min(1.2, W / H / 1.5 + .12); };
   resize();
   const viewH = 2 * Math.tan(12 * Math.PI / 180) * 14;
   return {
     resize, kick: () => { kick = 9; },
     // q: 0 whole .. 1 half gone. pose: centre x,y and half-width, all in px
     render(q, pose, t, dt, tilt, flake, roots = 0, soil = 0, ground = 0) {
+      pace(dt);
       G.uRoots.value = roots;
       const o = U.uOpen.value, f = U.uFall.value;
       o[0] = ramp(q, .06, .24) * .95; f[0] = ramp(q, .15, .32); U.uDry.value = ramp(q, .10, .30);

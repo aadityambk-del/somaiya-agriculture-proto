@@ -1,5 +1,6 @@
 import { PhysicalCamera } from 'three-gpu-pathtracer';
 import { THREE, T, mergeGeometries, sky, onion, std, lin, rng, fbm, noise, smooth, mix, bladesGeo, gridGeo, clodGeo, rootMat, bake, skinMat, onionGeo, rootsGeo, flakeGeo } from './kit.js';
+import { crop, cropGeo, cropMat, cropParts, partMat } from './crops.js';
 const persp = (fov, a, pos, at) => { const c = new THREE.PerspectiveCamera(fov, a, .05, 400); c.position.set(...pos); c.lookAt(...at); return c; };
 const ortho = (w, h, cx, cy, z = 30) => { const c = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, .1, 100); c.position.set(cx, cy, z); return c; };
 const greens = [[.36, .50, .13], [.44, .58, .17], [.29, .43, .12], [.52, .62, .22], [.40, .54, .20], [.70, .64, .34]];
@@ -34,29 +35,30 @@ export async function test({ w = 1200, h = 640 }) {
 
 /* ---------- the heap from above ---------- */
 const GOOD = [3, 8, 21, 14, 27, 33, 40, 52], BAD = [5, 11, 17, 29, 36, 44]; const cache = {};
-async function kinds(U = 96, V = 64, tw = 1024) { const k = U + '-' + tw; if (cache[k]) return cache[k]; const one = async (s, b) => { const g = onionGeo(s, b, U, V, b ? { rot: 0, roty: .1 } : {}), r = rootsGeo(s, g.userData.sq, 16); return { g, r, m: await skinMat(s, b, 0, tw, tw >> 1) }; }; const o = { good: [], bad: [] }; for (const s of GOOD) o.good.push(await one(s, 0)); for (const s of BAD) o.bad.push(await one(s, 1)); return cache[k] = o; }
-export async function heap({ w = 2400, h = 1500, bad = 0, ids = 0 }) {
-  const R = rng(77), W = 25.6, Hh = 16, K = await kinds(), it = [], step = 1.02;
+async function kinds(U = 96, V = 64, tw = 1024, kind = 'onion') { const k = U + '-' + tw + kind; if (cache[k]) return cache[k]; const one = async (s, b) => { if (kind !== 'onion') { const o = { dry: b ? .9 : 0, rot: b ? .85 : 0, U: Math.min(U, 72), V: Math.min(V, 48), w: tw, lite: 1 }; return { g: cropGeo(kind, s, o), parts: cropParts(kind, s, o), m: await cropMat(kind, s, o) }; } const g = onionGeo(s, b, U, V, b ? { rot: 0, roty: .1 } : {}), r = rootsGeo(s, g.userData.sq, 16); return { g, r, m: await skinMat(s, b, 0, tw, tw >> 1) }; }; const o = { good: [], bad: [] }; for (const s of GOOD) o.good.push(await one(s, 0)); for (const s of BAD) o.bad.push(await one(s, 1)); return cache[k] = o; }
+const SHARE = { onion: .296, potato: .228, garlic: .345, apple: .216 }, GAP = { onion: 1, potato: 1.0, garlic: 1.06, apple: 1.06 };
+export async function heap({ w = 2400, h = 1500, bad = 0, ids = 0, kind = 'onion', spp = 110 }) {
+  const R = rng(77), W = 25.6, Hh = 16, K = await kinds(96, 64, 1024, kind), it = [], step = 1.02;
   // three staggered layers, then a relaxation pass so onions rest against each other instead of overlapping
   for (let l = 0; l < 3; l++) for (let j = -1; j < 20; j++) for (let i = -1; i < 27; i++) it.push({ l, x: (i + (j % 2) * .5 + l * .5) * step - W / 2 + (R() - .5) * .8, y: (j * .87 + l * .58) * step - Hh / 2 + (R() - .5) * .8, z: l * .74 + (R() - .5) * .22, s: .41 + R() * .18 });
-  for (let k = 0; k < 40; k++) for (let a = 0; a < it.length; a++) for (let b = a + 1; b < it.length; b++) { const A = it[a], B = it[b], dx = B.x - A.x; if (Math.abs(dx) > 1.2) continue; const dy = B.y - A.y; if (Math.abs(dy) > 1.2) continue; const dz = B.z - A.z, d = Math.hypot(dx, dy, dz) || 1e-3, m = (A.s + B.s) * .98; if (d < m) { const p = (m - d) / d * .25; A.x -= dx * p; A.y -= dy * p; A.z -= dz * p * .6; B.x += dx * p; B.y += dy * p; B.z += dz * p * .6; } }
+  for (let k = 0; k < 40; k++) for (let a = 0; a < it.length; a++) for (let b = a + 1; b < it.length; b++) { const A = it[a], B = it[b], dx = B.x - A.x; if (Math.abs(dx) > 1.2) continue; const dy = B.y - A.y; if (Math.abs(dy) > 1.2) continue; const dz = B.z - A.z, d = Math.hypot(dx, dy, dz) || 1e-3, m = (A.s + B.s) * .98 * GAP[kind]; if (d < m) { const p = (m - d) / d * .25; A.x -= dx * p; A.y -= dy * p; A.z -= dz * p * .6; B.x += dx * p; B.y += dy * p; B.z += dz * p * .6; } }
   const scene = new THREE.Scene(); scene.environment = sky({ sun: [-.5, .55, .85], level: 1.1, power: 62, size: .16, hor: [1, .97, .93], ground: [.8, .72, .66] });
   // pick which ones spoil: spreading outward from a few places, 29.6% of what can be seen
   const top = it.filter(o => o.l === 2 && Math.abs(o.x) < W / 2 + .1 && Math.abs(o.y) < Hh / 2 + .1); it.forEach(o => { o.t = 9; }); top.forEach((o, i) => { o.id = i + 1; }); const seeds = Array.from({ length: 9 }, () => [(R() - .5) * W, (R() - .5) * Hh]);
-  const order = top.map(o => [Math.min(...seeds.map(q => Math.hypot(o.x - q[0], o.y - q[1]))) + R() * 2.6, o]).sort((a, b) => a[0] - b[0]), nb = Math.round(top.length * .296); order.forEach(([, o], k) => { o.t = k < nb ? .04 + .92 * Math.pow(k / nb, .75) : 9; });
-  const G = new Map(), put = (m, g) => { (G.get(m) || G.set(m, []).get(m)).push(g); }, roots = [];
+  const order = top.map(o => [Math.min(...seeds.map(q => Math.hypot(o.x - q[0], o.y - q[1]))) + R() * 2.6, o]).sort((a, b) => a[0] - b[0]), nb = Math.round(top.length * SHARE[kind]); order.forEach(([, o], k) => { o.t = k < nb ? .04 + .92 * Math.pow(k / nb, .75) : 9; });
+  const pm = {}, G = new Map(), put = (m, g) => { (G.get(m) || G.set(m, []).get(m)).push(g); }, roots = [];
   it.forEach((o, i) => { const tilt = (R() - .5) * 1.1, roll = R() * 6.28, spin = R() * 6.28, gi = R() * 8 | 0, bi = R() * 6 | 0, isB = bad && o.t < 9, k = isB ? K.bad[bi] : K.good[gi];
     // lying on its side: neck in the picture plane, so the side (and any rot) faces up at the viewer
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, 0, 0)).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), o.t < 9 ? -Math.PI / 2 + (spin - 3.14) * .12 : spin));
-    const M = new THREE.Matrix4().compose(new THREE.Vector3(o.x, o.y, o.z), q, new THREE.Vector3(o.s, o.s, o.s)); put(ids ? i : k.m, k.g.clone().applyMatrix4(M)); if (!ids) roots.push(k.r.clone().applyMatrix4(M)); });
+    const M = new THREE.Matrix4().compose(new THREE.Vector3(o.x, o.y, o.z), q, new THREE.Vector3(o.s, o.s, o.s)); put(ids ? i : k.m, k.g.clone().applyMatrix4(M)); if (!ids) k.r ? roots.push(k.r.clone().applyMatrix4(M)) : k.parts.forEach(([g, m]) => put(pm[m] ||= partMat(m), g.clone().applyMatrix4(M))); });
   const camera = ortho(W, Hh, 0, 0);
   if (ids) return { it, G, camera, W, Hh, w, h, top };
-  for (const [m, g] of G) scene.add(new THREE.Mesh(mergeGeometries(g), m)); scene.add(new THREE.Mesh(mergeGeometries(roots), rootMat())); const back = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), std({ color: lin(.4, .2, .2) })); back.position.z = -1; scene.add(back);
-  return { scene, camera, w, h, spp: 110, exposure: 1.2, tone: 'neutral', bounces: 5 };
+  for (const [m, g] of G) scene.add(new THREE.Mesh(mergeGeometries(g), m)); if (roots.length) scene.add(new THREE.Mesh(mergeGeometries(roots), rootMat())); const back = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), std({ color: lin(.4, .2, .2) })); back.position.z = -1; scene.add(back);
+  return { scene, camera, w, h, spp, exposure: 1.2, tone: 'neutral', bounces: 5 };
 }
 // Where each top onion can be seen, as outlines in 0..1000 units, so the page can rot them one by one
-export async function heapMap() {
-  const w = 1280, h = 800, { it, G, camera, top } = await heap({ ids: 1 }), r = new THREE.WebGPURenderer({ antialias: false }); await r.init(); const sc = new THREE.Scene();
+export async function heapMap({ kind = 'onion' } = {}) {
+  const w = 1280, h = 800, { it, G, camera, top } = await heap({ ids: 1, kind }), r = new THREE.WebGPURenderer({ antialias: false }); await r.init(); const sc = new THREE.Scene();
   it.forEach((o, i) => { const m = new THREE.MeshBasicNodeMaterial(), id = o.id || 0; m.fragmentNode = T.vec4((id & 255) / 255, (id >> 8) / 255, 0, 1); sc.add(new THREE.Mesh(G.get(i)[0], m)); });
   const rt = new THREE.RenderTarget(w, h, { colorSpace: THREE.NoColorSpace }); r.setRenderTarget(rt); r.render(sc, camera); const raw = await r.readRenderTargetPixelsAsync(rt, 0, 0, w, h), bpr = raw.length / h | 0, id = new Int32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) id[y * w + x] = raw[y * bpr + x * 4] + raw[y * bpr + x * 4 + 1] * 256;
   const out = []; for (const o of top) { const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && id[y * w + x] === o.id; let n = 0, sx = 0, sy = 0; for (let k = 0; k < id.length; k++) if (id[k] === o.id) { n++; sx += k % w; sy += k / w | 0; } if (n < 250) continue; const cx = sx / n, cy = sy / n, P = [];
@@ -84,9 +86,9 @@ export async function crate({ w = 1500, h = 1340 }) {
 /* ---------- the onion store ---------- */
 // p = [floor raised, sides open, roof widened, heap lowered], each 0 to 1
 let st;
-async function storeParts() {
+async function storeParts(kind) {
   const R = rng(5), W = []; for (let i = 0; i < 4; i++) W.push(await wood(i + 11, [[.60, .43, .28], [.52, .37, .24], [.67, .49, .32], [.46, .32, .21]][i], .75));
-  const bam = []; for (let i = 0; i < 3; i++) bam.push(await wood(i + 31, [[.80, .66, .42], [.72, .57, .35], [.85, .72, .50]][i], .5)); const K = await kinds(30, 22, 512);
+  const bam = []; for (let i = 0; i < 3; i++) bam.push(await wood(i + 31, [[.80, .66, .42], [.72, .57, .35], [.85, .72, .50]][i], .5)); const K = await kinds(30, 22, 512, kind);
   const { vec3, uv, mx_noise_float, mx_fractal_noise_float, mix: mx, smoothstep, float, fract, floor } = T, u = uv(0), cell = vec3(floor(u.x.mul(38)), floor(u.y.mul(9)), 1.5), c0 = mx(vec3(.42, .13, .055), vec3(.62, .25, .12), mx_noise_float(cell.mul(3.7)).mul(.9).add(.5).clamp(0, 1)), gr = mx_fractal_noise_float(vec3(u.x.mul(26), u.y.mul(12), 4), 4);
   const tile = std({ map: await bake(mx(c0, vec3(.20, .12, .08), smoothstep(.05, .5, gr).mul(.55)).mul(smoothstep(0, .16, fract(u.y.mul(9))).mul(.4).add(.6)), 2048, 1024), roughness: .85, side: THREE.DoubleSide });
   const tarp = std({ map: await bake(mx(vec3(.10, .22, .36), vec3(.15, .30, .45), mx_fractal_noise_float(vec3(u.x.mul(3), u.y.mul(40), 2), 4).mul(.5).add(.5).clamp(0, 1)), 1024, 512), roughness: .55, side: THREE.DoubleSide });
@@ -106,8 +108,8 @@ function world() { // everything around the store, the same in every frame
   const hill = (z, h0, a, c, k) => add(gridGeo(420, 1, 700, 40, (x, y) => [x, Math.sin(y * 1.57) * (h0 + a * fbm(x * .02 + k, 1, k, 5)) + .5 * fbm(x * .2, y * 6, k, 3) - .5, z - y * 30]), std({ color: lin(...c), roughness: 1, side: THREE.DoubleSide })); hill(-105, 5.5, 9, [.47, .54, .46], 2); hill(-150, 13, 17, [.60, .65, .72], 6);
   return g;
 }
-export async function store({ p = [0, 0, 0, 0], w = 1920, h = 1200, spp = 70, bokeh = 90, crop }) {
-  st ||= await storeParts(); st.world ||= world(); const [fl, sd, rf, hp] = p, scene = new THREE.Scene(), g = new THREE.Group(); st.world.forEach(o => scene.add(o)); scene.add(g); g.position.set(-3.75, 0, 0); g.rotation.y = -.30;
+export async function store({ p = [0, 0, 0, 0], w = 1920, h = 1200, spp = 70, bokeh = 90, crop, kind = 'onion' }) {
+  if (st?.kind !== kind) st = { ...await storeParts(kind), kind, world: st?.world }; st.world ||= world(); const [fl, sd, rf, hp] = p, scene = new THREE.Scene(), g = new THREE.Group(); st.world.forEach(o => scene.add(o)); scene.add(g); g.position.set(-3.75, 0, 0); g.rotation.y = -.30;
   scene.environment = sky({ sun: [.42, .56, .66], level: 1.35, power: 105, size: .07, sunCol: [1, .87, .68], hor: [1, .97, .93], ground: [.55, .45, .34] });
   const L = 6.6, D = 2.3, wall = 2.05, y0 = mix(.10, .72, fl), add = (geo, m, x = 0, y = 0, z = 0, e = [0, 0, 0]) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(...e); g.add(o); return o; }, B = (a, b, c) => { const q = new THREE.BoxGeometry(a, b, c); return q; };
   const pole = (r, l, m, x, y, z, e, k) => { const c = new THREE.CylinderGeometry(r, r * 1.05, l, 12, 10), a = c.attributes.position, uvA = c.attributes.uv; for (let i = 0; i < a.count; i++) { const yy = a.getY(i), n = 1 + .10 * Math.exp(-Math.pow(((yy / .42 + k) % 1 + 1) % 1 - .5, 2) * 260); a.setX(i, a.getX(i) * n + .012 * noise(yy, k, 1)); a.setZ(i, a.getZ(i) * n); uvA.setXY(i, yy / 4 + k * .37, uvA.getX(i)); } c.computeVertexNormals(); return add(c, m, x, y, z, e); };
@@ -118,7 +120,7 @@ export async function store({ p = [0, 0, 0, 0], w = 1920, h = 1200, spp = 70, bo
   // onions: a shell two deep at the sides and on top, dark filling inside
   const R = rng(31), top = mix(1.92, 1.12, hp), rs = .098, G = new Map(), put = (x, y, z) => { const k = st.K.good[R() * 8 | 0], s = rs * (.88 + R() * .22), M = new THREE.Matrix4().compose(new THREE.Vector3(x + (R() - .5) * .05, y + (R() - .5) * .04, z + (R() - .5) * .05), new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6, R() * 6, R() * 6)), new THREE.Vector3(s, s, s)); (G.get(k.m) || G.set(k.m, []).get(k.m)).push(k.g.clone().applyMatrix4(M)); };
   const pr = .185, nx = Math.floor((L - .2) / pr), ny = Math.floor(top / (pr * .87)); for (let j = 0; j < ny; j++) { const y = y0 + .13 + j * pr * .87; for (let i = 0; i <= nx; i++) { const x = -L / 2 + .12 + (i + (j % 2) * .5) * pr; if (x > L / 2 - .1) continue; put(x, y, D / 2 - .12); put(x + pr / 2, y, D / 2 - .29); } for (const s of [-1, 1]) for (let i = 1; i < 11; i++) put(s * (L / 2 - .12), y, D / 2 - .12 - (i + (j % 2) * .5) * pr); }
-  for (let i = 0; i <= nx; i++) for (let j = 0; j < 12; j++) put(-L / 2 + .12 + (i + (j % 2) * .5) * pr, y0 + .13 + ny * pr * .87 - .03 + .05 * Math.sin(i * .7) * Math.sin(j), D / 2 - .12 - j * pr); for (const [m, a] of G) g.add(new THREE.Mesh(mergeGeometries(a), m)); add(B(L - .7, top - .12, D - .8), std({ color: lin(.25, .08, .10), roughness: 1 }), 0, y0 + top / 2, -.05);
+  for (let i = 0; i <= nx; i++) for (let j = 0; j < 12; j++) put(-L / 2 + .12 + (i + (j % 2) * .5) * pr, y0 + .13 + ny * pr * .87 - .03 + .05 * Math.sin(i * .7) * Math.sin(j), D / 2 - .12 - j * pr); for (const [m, a] of G) g.add(new THREE.Mesh(mergeGeometries(a), m)); add(B(L - .7, top - .12, D - .8), std({ color: kind === 'potato' ? lin(.30, .21, .11) : kind === 'garlic' ? lin(.48, .42, .36) : lin(.25, .08, .10), roughness: 1 }), 0, y0 + top / 2, -.05);
   // sheets that shut the air out, rolled up under the eave when the side opens
   const len = mix(wall * .93, .10, sd), roll = mix(.03, .085, sd); for (let i = 0; i < 4; i++) { const cx = -L / 2 + L / 8 + i * L / 4, q = gridGeo(L / 4 - .05, len, 60, 30, (x, y) => [cx + x, y0 + wall - .02 - y, D / 2 + .19 + .035 * Math.sin(x * 11 + i * 2 + noise(x * 3, y, i) * 2) * (.3 + y / wall) + .03 * noise(x * 2 + i * 5, y * 2, 3)]); add(q, st.tarp); add(new THREE.CylinderGeometry(roll, roll, L / 4 - .05, 20), st.tarp, cx, y0 + wall - .02 - len, D / 2 + .20, [0, 0, Math.PI / 2]); }
   for (const s of [-1, 1]) { const q = gridGeo(D - .05, len, 40, 20, (x, y) => [s * (L / 2 + .17), y0 + wall - .02 - y, x]); add(q, st.tarp); add(new THREE.CylinderGeometry(roll, roll, D - .05, 20), st.tarp, s * (L / 2 + .18), y0 + wall - .02 - len, 0, [Math.PI / 2, 0, 0]); }
@@ -144,3 +146,12 @@ export function phone({ down = 0, w = 960, h = 1587, spp = 160 }) {
 }
 /* ---------- skin and flesh pictures for the live onion ---------- */
 export async function skinTex() { const m = await skinMat(3, 0, 0, 1024, 512), scene = new THREE.Scene(), g = new THREE.PlaneGeometry(2, 1); const q = m.map; q.colorSpace = THREE.SRGBColorSpace; scene.add(new THREE.Mesh(g, std({ color: 0, emissive: 0xffffff, emissiveMap: q, roughness: 1, specularIntensity: 0 }))); return { scene, camera: ortho(2, 1, 0, 0), w: 1024, h: 512, spp: 4, denoise: false, tone: 'none' }; }
+
+/* ---------- potato, garlic, apple ---------- */
+const POSE = { potato: [.10, 0, 1.18], garlic: [.14, 0, 0], apple: [.30, 0, .10] }, CSEED = { potato: [3, 8, 21, 14], garlic: [4, 9, 13, 23], apple: [2, 7, 12, 19] };
+// one crop at any stage: k from 0 (fresh) to 3 (dried, rotted, sprouted)
+export async function cropShot({ kind, i = 0, k = 0, w = 640, h = 640, spp = 110, fov = 17, turn = 0 }) {
+  const c = x => Math.min(1, Math.max(0, x)), dry = c(k), rot = c(k - 1) * (kind === 'apple' ? 1 : .92) + (kind === 'apple' ? .55 * c(k - 2) : 0), spr = kind === 'apple' ? 0 : c(k - 2), scene = new THREE.Scene(); scene.environment = sky({ sun: [-.5, .75, .75], level: 1.15, power: 62, size: .14, ground: [.75, .6, .48] });
+  const lie = kind === 'potato', o = await crop(kind, CSEED[kind][i], { dry, rot, spr, ra: 1.25, ry: lie ? 0 : .02 }), g = new THREE.Group(); o.rotation.y = turn; g.add(o); g.rotation.set(...POSE[kind]); scene.add(g);
+  return { scene, camera: persp(kind === 'garlic' ? fov * 1.16 : fov, w / h, [0, 1.4, 9.2], [0, kind === 'garlic' ? .42 : 0, 0]), w, h, spp, exposure: 1.1, tone: 'neutral' };
+}

@@ -3,169 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Parat: sell your onions today, or wait?</title>
-<meta name="claude:search" content="Website for onion farmers. A 3D onion opens as you scroll, then a tool asks you to tap the bad ones among 20 onions and shows whether to sell today or wait. Includes a store guide, a keypad phone demo, voice and 16 Indian languages. Bright, light design with realistic rendered onions, soil, grass and an onion store.">
-<meta name="description" content="Check 20 onions from your store and see whether selling today or waiting leaves you with more money. In 16 languages.">
+<title>Parat: sell your crop today, or wait?</title>
+<meta name="claude:search" content="Website for farmers who store onion, potato, garlic or apple. The crop dries and rots as you scroll, then a tool asks you to tap the bad ones among 20 and shows whether to sell today or wait. Includes a store guide, a keypad phone demo, voice and 16 Indian languages. Bright, light design with realistic rendered onions, soil, grass and an onion store.">
+<meta name="description" content="Check 20 onions, potatoes, garlic bulbs or apples from your store and see whether selling today or waiting leaves you with more money. In 16 languages.">
 <meta name="theme-color" content="#F9EDF3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'%3E%3Cpath fill='%23A3245F' d='M50 108C18 108 6 84 8 62 10 40 36 34 44 20 46 14 46 8 44 3L56 3C54 8 54 14 56 20 64 34 90 40 92 62 94 84 82 108 50 108Z'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="img/soil.webp"><link rel="preload" as="image" href="img/grass1.webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#check" data-t="cta">Check my onions</a>
-<div class="earth" id="earth" aria-hidden="true"><i class="g0"></i><div class="soil"></div></div>
-<div class="behind" aria-hidden="true"><span>22%</span><span>22%</span><span>8%</span></div>
-<canvas id="onion" aria-hidden="true"></canvas>
-<div class="turf" id="turf" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
-
-<header class="top">
-  <a class="brand" href="#top" aria-label="Parat">Parat <span lang="mr">परत</span></a>
-  <nav>
-    <a class="plain" href="project.html" data-t="proj">About the project</a>
-    <button class="langbtn menubtn" data-menu aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg><span data-t="menu">Menu</span></button>
-    <button class="langbtn" id="langbtn" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
-      <span id="langname">English</span></button>
-  </nav>
-</header>
-
-<main id="top">
-  <section class="hero" data-say="title sub">
-    <div class="hero-copy">
-      <h1 data-t="title">Sell today, or wait?</h1>
-      <p class="lead" data-t="sub"></p>
-      <div class="acts">
-        <a class="btn" href="#check" data-t="cta"></a>
-        <button class="btn ghost" data-listen><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9c1.3 1.5 1.3 4.500 0 6"/><path class="w2" d="M18.500 6.500c3 3 3 8 0 11"/></svg><span data-t="listen"></span></button>
-      </div>
-    </div>
-    <div class="spot" id="spotHero"></div>
-    <div class="ring" id="ring" role="group" aria-labelledby="pick"></div>
-    <p class="pick" id="pick" data-t="pick"></p>
-    <nav class="dash herodash" aria-labelledby="menuh"><a href="#check" data-jump><img src="img/on1b.webp" alt="" loading="lazy"><b data-t="cta"></b><span data-v="check"></span></a><a href="#past" data-jump><img src="img/on2.webp" alt="" loading="lazy"><b data-t="dpast"></b><span data-v="past"></span></a><a href="#sell" data-jump><img src="img/crate.webp" alt="" loading="lazy"><b data-t="dsell"></b><span data-v="sell"></span></a><a href="#store" data-jump><img src="img/store.webp" alt="" loading="lazy"><b data-t="dstore"></b></a><a href="#call" data-jump><img src="img/phone.webp" alt="" loading="lazy"><b data-t="dphone"></b></a><a href="#story" data-jump><img src="img/on0b.webp" alt="" loading="lazy"><b data-t="dwhy"></b></a></nav>
-  </section>
-
-  <section class="story" id="story" data-say="lose dry dryb rot rotb spr sprb half src">
-    <div class="stage">
-      <div class="gauge" aria-hidden="true"><i></i><b id="gauge"><span>100%</span></b></div><div class="spot s0"></div><div class="spot s1"></div><div class="spot s2"></div><div class="spot s3"></div><div class="spot s4"></div>
-      <div class="beat b0"><h2 data-t="lose"></h2></div>
-      <div class="beat b1"><h2 data-t="dry"></h2><p data-t="dryb"></p><p class="fig"><b>22%</b> <span data-t="of6"></span></p></div>
-      <div class="beat b2"><h2 data-t="rot"></h2><p data-t="rotb"></p><p class="fig"><b>22%</b> <span data-t="of6"></span></p></div>
-      <div class="beat b3"><h2 data-t="spr"></h2><p data-t="sprb"></p><p class="fig"><b>8%</b> <span data-t="of6"></span></p></div>
-      <div class="beat b4"><h2 data-t="half"></h2><p class="small"><a href="project.html#ref-1" data-t="src"></a></p></div>
-    </div>
-  </section>
-
-  <section class="split" id="split" data-say="sub">
-    <div class="splitstage">
-      <p class="sr"><span data-t="sell"></span> / <span data-t="wait"></span></p>
-      <div class="half hl" aria-hidden="true"><span data-t="sell"></span></div><div class="half hr" aria-hidden="true"><span data-t="wait"></span></div>
-      <i class="seam"></i>
-      <div class="diamond" id="diamond" aria-hidden="true"><svg viewBox="-110 -110 220 220"><path class="df" d="M0-96 96 0 0 96-96 0Z"/><path class="dl" pathLength="1" d="M0-96 96 0 0 96-96 0Z"/><g class="dd"><circle cy="-96" r="4"/><circle cx="96" r="4"/><circle cy="96" r="4"/><circle cx="-96" r="4"/></g></svg><b>20</b></div>
-      <p class="splitcap" data-t="sub"></p>
-      <div class="heap" id="heap"><canvas id="heapc" aria-hidden="true"></canvas>
-        <output class="heaplab" id="heaplab"></output>
-        <div class="bar" id="bar"><p data-t="stored"></p><div class="track"><i></i></div><ol dir="ltr"><li>0</li><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li></ol></div></div>
-    </div>
-  </section>
-
-  <section class="sheet tool" id="check" data-say="@verdict">
-    <div class="wrap">
-      <div class="head"><h2 data-t="take"></h2><p data-t="takeb"></p></div>
-      <div class="cols">
-        <div class="left">
-          <div class="tray" id="tray"></div>
-          <div class="trayrow"><output id="badn" class="badn"></output>
-            <span><button class="link" id="more" data-t="more20"></button><button class="link" id="reset" data-t="reset" hidden></button></span></div>
-          <fieldset class="months"><legend data-t="stored"></legend><div id="months"></div></fieldset>
-          <div class="two">
-            <div class="field"><label for="price" data-t="price"></label><div class="step" data-step="price"><button aria-label="−50">−</button><input id="price" inputmode="numeric" autocomplete="off"><button aria-label="+50">+</button></div><small data-t="perq"></small></div>
-            <div class="field"><label for="quintals" data-t="qty"></label><div class="step" data-step="quintals"><button aria-label="−5">−</button><input id="quintals" inputmode="numeric" autocomplete="off"><button aria-label="+5">+</button></div><small data-t="quin"></small></div>
-          </div>
-        </div>
-        <div class="right" id="answer">
-          <div class="ansTop"><div aria-live="polite"><p class="verdict" id="verdict"></p><p class="need" id="need"></p></div>
-            <button class="round" data-listen="@verdict"><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9c1.3 1.5 1.3 4.500 0 6"/><path class="w2" d="M18.500 6.500c3 3 3 8 0 11"/></svg><span class="sr" data-t="listen"></span></button></div>
-          <div class="pad" id="pad" dir="ltr">
-            <svg id="padsvg" preserveAspectRatio="none" viewBox="0 0 100 100" aria-hidden="true"><rect class="zs" width="100" height="100"/><path class="zc" id="zc"/><path class="zw" id="zw"/><path class="ln" id="ln"/></svg>
-            <span class="zone zwt" data-t="wait"></span><span class="zone zst" data-t="sell"></span>
-            <button class="drag" id="drag" aria-describedby="draghelp"></button>
-          </div>
-          <p class="hint" id="draghelp" data-t="drag"></p>
-          <div class="two">
-            <div class="field"><label for="wait" data-t="days"></label><div class="step" data-step="wait"><button aria-label="−5">−</button><input id="wait" inputmode="numeric" autocomplete="off"><button aria-label="+5">+</button></div></div>
-            <div class="field"><label for="expected" data-t="exp"></label><div class="step" data-step="expected"><button aria-label="−50">−</button><input id="expected" inputmode="numeric" autocomplete="off"><button aria-label="+50">+</button></div></div>
-          </div>
-          <dl class="money"><div><dt data-t="now"></dt><dd id="mnow"></dd><i id="bnow"></i></div><div><dt id="laterlab"></dt><dd id="mlater"></dd><i id="blater"></i></div></dl>
-          <p class="small" data-t="est"></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sheet past" id="past" data-say="past pastb">
-    <div class="wrap">
-      <div class="head"><h2 data-t="past"></h2><p data-t="pastb"></p></div>
-      <div class="picks"><div><label for="market" data-t="market"></label><select id="market"></select></div><div><label for="month" data-t="month"></label><select id="month"></select></div>
-        <p class="official"><span id="official"></span> <button class="link" id="usep" data-t="usep"></button></p></div>
-      <div class="paidrow"><p class="paid" id="paid" aria-live="polite"></p><button class="round" data-listen="@paid"><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9c1.3 1.5 1.3 4.500 0 6"/><path class="w2" d="M18.500 6.500c3 3 3 8 0 11"/></svg><span class="sr" data-t="listen"></span></button></div>
-      <div class="yardbox" dir="ltr"><span class="side sup" data-t="gained"></span><span class="side sdn" data-t="lost"></span><div class="yard" id="yard"></div></div>
-      <p class="yrnote" id="yrnote" aria-live="polite"></p><ul class="sr" id="yeartable"></ul>
-      <div class="pastgrid">
-        <figure><figcaption data-t="usual"></figcaption><svg id="path" dir="ltr" viewBox="0 0 640 340" tabindex="0" role="img" aria-labelledby="pathnote"></svg><ul class="key" id="pathnote"></ul></figure>
-        <dl class="money cases" id="cases"></dl>
-      </div>
-      <p class="small" data-t="psrc"></p>
-    </div>
-  </section>
-
-  <section class="sheet store" id="store" data-say="fix floor floorb side sideb roof roofb heap heapb">
-    <div class="pin">
-      <div class="scene" id="scene"></div>
-      <div class="panel"><div class="head"><h2 data-t="fix"></h2><p id="fixmsg"></p></div><div class="fixes" id="fixes"></div></div>
-    </div>
-  </section>
-
-  <section class="sheet selling" id="sell" data-say="sellh sellb where enamb bbb bkb ondcb">
-    <div class="wrap">
-      <div class="head"><h2 data-t="sellh"></h2><p data-t="sellb"></p></div>
-      <div class="sellcols">
-        <form id="sellform" autocomplete="on">
-          <label><span data-t="name"></span><input name="name" autocomplete="name" maxlength="60" required></label>
-          <label><span data-t="village"></span><input name="village" autocomplete="address-level3" maxlength="60" required></label>
-          <label><span data-t="mob"></span><input name="mob" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" dir="ltr" required></label>
-          <label><span><span data-t="qty"></span> (<span data-t="quin"></span>)</span><input name="qty" inputmode="numeric" autocomplete="off" maxlength="6" dir="ltr"></label>
-          <label><span data-t="want"></span><input name="want" inputmode="numeric" autocomplete="off" maxlength="7" dir="ltr"></label>
-          <p class="small" data-t="priv"></p>
-        </form>
-        <div class="slip"><h3 id="sliphead"></h3><ul id="sliplist"></ul><a class="tocheck" id="tocheck" href="#check" data-jump data-t="cta"></a><p class="who" id="slipwho"></p><p id="slipmob" dir="ltr"></p>
-          <div class="acts"><a class="btn" id="send" href="#sell" target="_blank" rel="noopener noreferrer" data-t="send"></a><button class="btn ghost" id="copymsg" data-t="copy"></button></div><p class="sendto" id="sendto" hidden></p></div>
-      </div>
-      <h3 class="whereh" data-t="where"></h3><ul class="places" id="places"></ul><p class="small" data-t="noaff"></p>
-    </div>
-  </section>
-
-  <section class="sheet call" id="call" data-say="call callb demo">
-    <div class="wrap callgrid">
-      <div class="head"><h2 data-t="call"></h2><p data-t="callb"></p><p class="small" data-t="demo"></p><button class="btn ghost" data-listen><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9c1.3 1.5 1.3 4.500 0 6"/><path class="w2" d="M18.500 6.500c3 3 3 8 0 11"/></svg><span data-t="listen"></span></button></div>
-      <div class="phone" id="phone"><div class="ear"></div><div class="screen" aria-live="polite"><p id="pnum" dir="ltr"></p><p id="pmsg"></p></div><div class="keys" id="keys" dir="ltr"></div></div>
-    </div>
-  </section>
-
-  <section class="close" id="close" data-say="end endb">
-    <div class="spot" id="spotClose"></div>
-    <div class="closecopy"><h2 data-t="end"></h2><p data-t="endb"></p><a class="btn" href="#check" data-t="cta"></a></div>
-    <footer><a href="project.html" data-t="proj"></a><a href="government.html" data-t="gov"></a><a href="admin.html" data-t="adm"></a><button class="link" data-lang data-t="language"></button></footer>
-  </section>
-</main>
-
-<a class="trail btn" id="trail" href="#check" tabindex="-1" aria-hidden="true" data-t="cta"></a>
-<button class="fab" id="fab" data-listen><svg class="spk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9c1.3 1.5 1.3 4.500 0 6"/><path class="w2" d="M18.500 6.500c3 3 3 8 0 11"/></svg><span data-t="listen"></span></button>
-<button class="fab menufab hide" id="menufab" data-menu aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></svg><span data-t="menu">Menu</span></button>
-<dialog id="menu" aria-labelledby="menuh"><div class="langbox"><h2 id="menuh" data-t="menu"></h2><nav class="dash"><a href="#check" data-jump><img src="img/on1b.webp" alt="" loading="lazy"><b data-t="cta"></b><span data-v="check"></span></a><a href="#past" data-jump><img src="img/on2.webp" alt="" loading="lazy"><b data-t="dpast"></b><span data-v="past"></span></a><a href="#sell" data-jump><img src="img/crate.webp" alt="" loading="lazy"><b data-t="dsell"></b><span data-v="sell"></span></a><a href="#store" data-jump><img src="img/store.webp" alt="" loading="lazy"><b data-t="dstore"></b></a><a href="#call" data-jump><img src="img/phone.webp" alt="" loading="lazy"><b data-t="dphone"></b></a><a href="#story" data-jump><img src="img/on0b.webp" alt="" loading="lazy"><b data-t="dwhy"></b></a></nav></div></dialog>
-<div class="toast" id="toast" role="status"></div>
-<dialog id="langs" aria-labelledby="langh"><div class="langbox"><h2 id="langh" data-t="language"></h2><div class="langgrid" id="langgrid"></div></div></dialog>
-<noscript><p style="padding:2rem;position:relative;z-index:9">Parat helps onion farmers decide whether to sell today or wait. Please turn on JavaScript, or read <a href="project.html">about the project</a>.</p></noscript>
+<div id="root"></div>
+<noscript><p style="padding:2rem;position:relative;z-index:9">Parat helps farmers decide whether to sell today or wait. Please turn on JavaScript, or read <a href="project.html">about the project</a>.</p></noscript>
 <script src="app.js" defer></script>
 </body>
 </html>

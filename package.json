@@ -5,9 +5,11 @@
   "main": "index.js",
   "scripts": {
     "deploy": "git fetch -q origin gh-pages && git push origin $(git commit-tree HEAD:site -p FETCH_HEAD -m 'Update the live site'):refs/heads/gh-pages",
-    "test": "node test-strings.mjs && node test-calc.mjs && node test-market.mjs",
-    "prices": "node data/fetch.mjs --fresh && node data/build.mjs && node data/backtest.mjs && node data/value.mjs && npm run build && npm test",
-    "build": "cat src/fonts.css src/main.css > site/style.css && esbuild src/main.js --bundle --minify --target=es2020 --loader:.webp=dataurl --outfile=site/app.js && esbuild src/admin.js --bundle --minify --target=es2022 --outfile=site/admin.js && node build-project.mjs && node build-gov.mjs"
+    "test": "node test-strings.mjs && node test-calc.mjs && node test-market.mjs && node test-crops.mjs",
+    "prices": "node data/fetch.mjs --fresh && node data/fetch.mjs potato --fresh && node data/fetch.mjs garlic --fresh && node data/fetch.mjs apple --fresh && node data/build.mjs && node data/backtest.mjs && node data/backtest-crops.mjs && node data/value.mjs && npm run build && npm test",
+    "build:app": "esbuild src/main.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --target=es2020 --loader:.webp=dataurl --outfile=site/app.js",
+    "build:admin": "esbuild src/admin.jsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --target=es2022 --outfile=site/admin.js",
+    "build": "cat src/fonts.css src/main.css > site/style.css && npm run build:app && npm run build:admin && node build-project.mjs && node build-gov.mjs"
   },
   "keywords": [],
   "author": "",
@@ -28,6 +30,8 @@
     "esbuild": "^0.28.2",
     "lenis": "^1.3.32",
     "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "^0.188.0"
   },
   "devDependencies": {

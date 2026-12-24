@@ -17,8 +17,8 @@ export const quant = (a, q) => { const s = [...a].sort((x, y) => x - y), h = (s.
 // 80% range for a share seen k times in n (Wilson score interval)
 export function wilson(k, n, z = 1.2816) { const p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), w = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)); return [Math.max(0, (c - w) / d), Math.min(1, (c + w) / d)]; }
 // For each past year: rupees left after waiting, for every ₹100 of onions sold today
-export function outlook(s, { month, wait, bad = 0, n = 0, daysStored = 0, cost = 0, before }) {
-  const keep = left(spoilRate({ bad, n, daysStored }).mid, wait), ys = years(s, month, wait, before).map(o => ({ ...o, v: o.r * keep * 100 - cost }));
+export function outlook(s, { month, wait, bad = 0, n = 0, daysStored = 0, cost = 0, before, crop }) {
+  const keep = left(spoilRate({ bad, n, daysStored, crop }).mid, wait, crop), ys = years(s, month, wait, before).map(o => ({ ...o, v: o.r * keep * 100 - cost }));
   const wins = ys.filter(o => o.v > 100).length, v = ys.map(o => o.v), N = ys.length;
   return { ys, N, wins, keep, chance: N ? (wins + 1) / (N + 2) : .5, range: N ? wilson(wins, N) : [0, 1], low: quant(v, .1), mid: quant(v, .5), high: quant(v, .9) };
 }

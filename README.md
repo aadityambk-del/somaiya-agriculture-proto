@@ -90,6 +90,20 @@ The answer can also be read aloud, on devices that have a voice for that languag
 
 Parat is not a partner of these companies. Blinkit needs a registered business, so farmers reach it through their group
 
+## Four crops
+
+Choose onion, potato, garlic or apple on the first screen. Everything follows: the opening animation, the 20 to check, the market prices, the heap, the selling message and the words in all 16 languages.
+
+<!-- crops:start -->
+| For stock worth ₹100 today | Past decisions | Always wait | Follow Parat | Worst tenth, always wait | Worst tenth, Parat |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Potato, 5 markets | 462 | ₹95 | **₹101** | ₹73 | **₹88** |
+| Garlic, 4 markets | 745 | ₹92 | **₹98** | ₹63 | **₹81** |
+| Apple, 4 markets | 129 | ₹73 | **₹100** | ₹63 | **₹100** |
+<!-- crops:end -->
+
+Losses are for stock kept **without a cold store**, each from one published trial. Tomato and banana are left out on purpose: they spoil in days, and official prices are monthly, so the data cannot answer "sell or wait" honestly.
+
 ## The maths
 
 The whole decision is one small file, [`src/calc.js`](src/calc.js).
@@ -119,7 +133,7 @@ To change it and rebuild:
 npm install
 npm run build
 npm test
-node test-ui.mjs && node test-admin.mjs   # need Google Chrome
+node test-ui.mjs && node test-admin.mjs && node test-crops-ui.mjs   # need Google Chrome
 npm run prices     # fetches this year's official prices and repeats the tests
 npm run deploy     # after committing: updates the live site
 ```
@@ -131,7 +145,7 @@ npm run deploy     # after committing: updates the live site
 | [`data/`](data) | Official monthly prices, the replay of past seasons and the simulation |
 | [`render/`](render) | The 3D scenes behind the onions, soil, grass and store |
 
-Built with plain HTML, CSS and JavaScript, plus [Three.js](https://threejs.org) for the onion. The pictures are 3D renders made for this project, not photographs.
+Built with [React](https://react.dev), plus [Three.js](https://threejs.org) for the onion. The pictures are 3D renders made for this project, not photographs.
 
 ## Sources
 
@@ -142,6 +156,10 @@ Built with plain HTML, CSS and JavaScript, plus [Three.js](https://threejs.org) 
 5. Directorate of Marketing and Inspection, [Agmarknet](https://agmarknet.gov.in/): monthly wholesale onion prices by market
 6. Saurav Singla, [Lasalgaon Onion Data](https://data.mendeley.com/datasets/9dn4g8m97m), from NHRDF records, CC BY 4.0: used to check the method on older years
 7. Joshi and others, 2025, [Economic evaluation of onion storage structures](https://www.doi.org/10.33545/26180723.2025.v8.i5b.1865): storage losses and costs in Western Maharashtra
+8. Mishra and others, 2023, [Storage behaviour of 25 potato varieties](https://doi.org/10.23910/1.2023.3267a): potato losses over 90 days
+9. ICAR, [Garlic in low-cost ventilated structures](https://www.icar.org.in/hi/node/4754), KVK Anta-Baran, Rajasthan: garlic losses over 200 days
+10. Sharma and Singh, 2010, Indian Journal of Horticulture 67(1), 94 to 101: apple losses over 40 days at room temperature
+11. Bandana, Kumar and Singh, ICAR-CPRI, Indian Farming 74(05), 2024: how high to heap potatoes
 
 Fonts: [Anek](https://github.com/EkType/Anek) and others, under the [SIL Open Font License](site/fonts/OFL.txt).
 

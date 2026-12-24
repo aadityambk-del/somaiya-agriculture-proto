@@ -72,5 +72,10 @@ const md = readFileSync('README.md', 'utf8'), block = `<!-- results:start -->
 
 ${gapWait} What Parat adds is protection when things go badly. No field trial has been run yet.
 <!-- results:end -->`;
-writeFileSync('README.md', md.replace(/<!-- results:start -->[\s\S]*<!-- results:end -->/, () => block));
+const CB = JSON.parse(readFileSync('data/backtest-crops.json', 'utf8')), cropBlock = `<!-- crops:start -->
+| For stock worth ₹100 today | Past decisions | Always wait | Follow Parat | Worst tenth, always wait | Worst tenth, Parat |
+|---|:---:|:---:|:---:|:---:|:---:|
+${Object.entries(CB).map(([c, x]) => `| ${c[0].toUpperCase() + c.slice(1)}, ${x.markets} markets | ${x.n.toLocaleString('en-IN')} | ₹${Math.round(x.wait)} | **₹${Math.round(x.parat)}** | ₹${Math.round(x.worstWait)} | **₹${Math.round(x.worstParat)}** |`).join('\n')}
+<!-- crops:end -->`;
+writeFileSync('README.md', md.replace(/<!-- results:start -->[\s\S]*<!-- results:end -->/, () => block).replace(/<!-- crops:start -->[\s\S]*<!-- crops:end -->/, () => cropBlock));
 console.log('government.html', perFarmer, 'per farmer;', per * 2, 'pilot farmers');
